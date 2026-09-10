@@ -158,8 +158,7 @@ export function LandingClient() {
             <div className="river-path" aria-hidden="true">
               <span className="river-flow" />
               <span className="river-bubble river-bubble-chaos">chaos</span>
-              <span className="river-bubble river-bubble-summary">summary</span>
-              <span className="river-bubble river-bubble-step">step</span>
+              <span className="river-bubble river-bubble-step">summary</span>
               <span className="river-bubble river-bubble-clarity">clarity</span>
               <p>Turns chaotic digital hoarding into self-knowledge.</p>
             </div>
