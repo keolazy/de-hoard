@@ -125,9 +125,9 @@ export function LandingClient() {
               from scroll to signal
             </p>
             <h1 data-hero-reveal className="river-hero-title">
-              <span>Save videos now.</span>
-              <span>Get the summary.</span>
-              <span>Get one clear next step.</span>
+              <span>Save Videos,</span>
+              <span>Get Summary,</span>
+              <span>Get Clear Next Steps.</span>
             </h1>
             <p data-hero-reveal className="river-spark-line">
               Save the spark. Get the summary. Take action.
