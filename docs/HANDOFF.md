@@ -59,6 +59,9 @@ https://app-nine-sooty-73.vercel.app
 - Added Ambient Quotes v1 as low-opacity seasoning on landing, onboarding, and digest:
   curated real-person quotes live in `app/src/lib/quotes.ts` and render through
   `app/src/app/ambient-quote.tsx`.
+- Reworked the landing hero toward the approved River Path direction: sparse liquid-glass
+  bubbles, "Save the spark. Get the summary. Take action.", and the agreed copy hierarchy
+  around summary, one clear next step, useful bits, calm queue, and self-knowledge.
 - Added `.vercel/**` to ESLint ignores because Vercel generated output was being linted
   after local deploy experiments.
 - Left unrelated untracked `de-hoard.tar.gz` and `docs/design-agent-reference.md` untouched.

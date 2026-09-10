@@ -11,16 +11,16 @@ gsap.registerPlugin(useGSAP);
 
 const flowCards = [
   {
-    label: "saved post",
-    title: "A recipe, routine, idea, or tutorial you meant to revisit.",
+    label: "save fast",
+    title: "No folders. No tagging. No extra chore.",
   },
   {
-    label: "de-hoard reads it",
-    title: "The caption becomes a plain summary with the reason it mattered.",
+    label: "read less",
+    title: "Get the useful bit without rewatching.",
   },
   {
-    label: "one next step",
-    title: "You get a small action sized for right now, not someday.",
+    label: "move next",
+    title: "One small action turns ideas into momentum.",
   },
 ];
 
@@ -122,12 +122,20 @@ export function LandingClient() {
         <div className="landing-hero-grid">
           <div className="landing-copy">
             <p data-hero-reveal className="eyebrow text-teal-strong">
-              for the someday pile
+              from scroll to signal
             </p>
-            <h1 data-hero-reveal>Save videos now. Get the summary and one clear next step.</h1>
+            <h1 data-hero-reveal className="river-hero-title">
+              <span>Save videos now.</span>
+              <span>Get the summary.</span>
+              <span>Get one clear next step.</span>
+            </h1>
+            <p data-hero-reveal className="river-spark-line">
+              Save the spark. Get the summary. Take action.
+            </p>
             <p data-hero-reveal className="landing-lede">
-              Share or paste the video you meant to revisit. De-Hoard pulls out the useful
-              bit, gives you one clear next step, and keeps your best ideas in one calm queue.
+              De-Hoard pulls out the useful bits,
+              <br />
+              keeps your best ideas in one calm queue.
             </p>
             <div data-hero-reveal className="hero-bullet-list">
               {heroBullets.map((bullet) => (
@@ -146,42 +154,14 @@ export function LandingClient() {
             </div>
           </div>
 
-          <div data-phone-reveal className="landing-phone-wrap" aria-label="De-Hoard app preview">
-            <div className="glass-halo" aria-hidden="true" />
-            <div className="phone-shell landing-phone">
-              <div className="screen-pad">
-                <div className="flex items-center justify-between">
-                  <div className="brand-lockup">
-                    <span className="brand-mark">DH</span>
-                    <span>de-hoard</span>
-                  </div>
-                  <span className="tag-chip">3 pending</span>
-                </div>
-
-                <div className="mt-8">
-                  <span className="eyebrow text-teal-strong">today&apos;s queue</span>
-                  <h2>One useful thing, pulled from the pile.</h2>
-                  <p>
-                    “Make the 3-line grocery list from that meal-prep video before opening the app
-                    again.”
-                  </p>
-                </div>
-
-                <div className="landing-save-stack" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                </div>
-
-                <div className="landing-phone-actions">
-                  <button className="btn-primary" type="button">
-                    Mark done
-                  </button>
-                  <button className="btn-secondary" type="button">
-                    Snooze
-                  </button>
-                </div>
-              </div>
+          <div data-phone-reveal className="river-path-wrap" aria-label="De-Hoard flow preview">
+            <div className="river-path" aria-hidden="true">
+              <span className="river-flow" />
+              <span className="river-bubble river-bubble-chaos">chaos</span>
+              <span className="river-bubble river-bubble-summary">summary</span>
+              <span className="river-bubble river-bubble-step">step</span>
+              <span className="river-bubble river-bubble-clarity">clarity</span>
+              <p>Turns chaotic digital hoarding into self-knowledge.</p>
             </div>
           </div>
         </div>
@@ -190,7 +170,7 @@ export function LandingClient() {
       <section id="how" className="landing-section">
         <div className="section-heading">
           <p className="eyebrow text-coral-ink">how it works</p>
-          <h2>From “I should come back to this” to a card you can act on.</h2>
+          <h2>Save fast. Read less. Move next.</h2>
         </div>
         <div className="flow-grid">
           {flowCards.map((card, index) => (
