@@ -20,27 +20,6 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #111714;
-    --surface: #171f1b;
-    --surface-raised: #1c2621;
-    --ink: #f2f1ea;
-    --ink-soft: #b8c0b7;
-    --teal: #62c1b1;
-    --teal-strong: #a7dfd5;
-    --coral: #ff805f;
-    --coral-ink: #ffd4c6;
-    --sage: #263a33;
-    --yellow: #ffd66b;
-    --mist: #202b25;
-    --mist-line: #344239;
-    --chip-bg: #151d19;
-    --shadow-soft: 0 24px 80px rgb(0 0 0 / 0.34);
-    --shadow-card: 0 12px 36px rgb(0 0 0 / 0.25);
-  }
-}
-
 @theme inline {
   --color-paper: var(--paper);
   --color-surface: var(--surface);
