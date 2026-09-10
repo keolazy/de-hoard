@@ -64,6 +64,8 @@ https://app-nine-sooty-73.vercel.app
   around summary, one clear next step, useful bits, calm queue, and self-knowledge.
 - Palette direction locked: Precision Light / high-tech minimalism as the base, with coral
   orange reserved for rare action emphasis. Avoid the previous soft Easter-gradient feel.
+- River Path hero visual now has a 2-second staged glow loop across chaos → summary →
+  step → clarity, with `prefers-reduced-motion` disabling the animation.
 - Added `.vercel/**` to ESLint ignores because Vercel generated output was being linted
   after local deploy experiments.
 - Left unrelated untracked `de-hoard.tar.gz` and `docs/design-agent-reference.md` untouched.

@@ -592,6 +592,7 @@ a {
   border-bottom-color: color-mix(in srgb, var(--yellow), transparent 86%);
   box-shadow: inset 0 16px 60px rgb(255 255 255 / 0.28);
   transform: rotate(-10deg);
+  animation: river-pulse 2s var(--ease-out) infinite;
 }
 
 .river-path::after {
@@ -628,24 +629,30 @@ a {
   font-size: 13px;
   font-weight: 900;
   backdrop-filter: blur(16px) saturate(1.08);
+  animation: river-bubble-glow 2s var(--ease-out) infinite;
+  animation-delay: var(--river-delay, 0ms);
 }
 
 .river-bubble-chaos {
+  --river-delay: 0ms;
   left: 0;
   top: 24%;
 }
 
 .river-bubble-summary {
+  --river-delay: 500ms;
   left: 34%;
   top: 48%;
 }
 
 .river-bubble-step {
+  --river-delay: 1000ms;
   right: 0;
   top: 31%;
 }
 
 .river-bubble-clarity {
+  --river-delay: 1500ms;
   right: 20%;
   bottom: 9%;
 }
@@ -802,6 +809,37 @@ a {
   }
 }
 
+@keyframes river-pulse {
+  0%,
+  100% {
+    filter: saturate(1);
+    opacity: 0.82;
+  }
+
+  50% {
+    filter: saturate(1.18);
+    opacity: 1;
+  }
+}
+
+@keyframes river-bubble-glow {
+  0%,
+  24%,
+  100% {
+    background: rgb(255 255 255 / 0.52);
+    box-shadow: 0 18px 44px rgb(24 27 24 / 0.12);
+    transform: translateY(0) scale(1);
+  }
+
+  10% {
+    background: color-mix(in srgb, var(--teal), white 78%);
+    box-shadow:
+      0 20px 48px rgb(24 27 24 / 0.14),
+      0 0 0 8px color-mix(in srgb, var(--teal), transparent 86%);
+    transform: translateY(-3px) scale(1.035);
+  }
+}
+
 @media (max-width: 880px) {
   .landing-hero-grid,
   .landing-principles,
@@ -901,5 +939,10 @@ a {
 
   .shader-field {
     display: none;
+  }
+
+  .river-path::before,
+  .river-bubble {
+    animation: none !important;
   }
 }
