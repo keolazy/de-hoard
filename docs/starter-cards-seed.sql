@@ -26,9 +26,9 @@ insert into starter_cards (intent_tag_id, next_action, next_action_type, sort_or
 --   you're doing 6 figures 🕯️ #smallbusiness #sidehustle"
 ('side-business', 'Write the one sentence you would say if a stranger asked what your business does.', 'reflect', 1),
 -- caption: "3 things I wish I knew before I quit my job to sell on Etsy"
-('side-business', 'Open your notes app and list three things that would have to be true before you'' d quit your job.', 'reflect', 2),
+('side-business', 'Open your notes app and list three things that would have to be true before you''d quit your job.', 'reflect', 2),
 -- caption: "how I got my first paying client with zero followers"
-('side-business', 'Message one person you already know and ask if they'' d pay for the thing you keep thinking about selling.', 'decide', 3),
+('side-business', 'Message one person you already know and ask if they''d pay for the thing you keep thinking about selling.', 'decide', 3),
 -- caption: "the $9 Canva template that funds my whole business"
 ('side-business', 'Make the cheapest, roughest version of the product and put a price on it.', 'create', 4),
 
@@ -46,7 +46,7 @@ insert into starter_cards (intent_tag_id, next_action, next_action_type, sort_or
 -- caption: "start your novel with this one prompt, I promise it works"
 ('creative-project', 'Write one paragraph using the prompt -- bad on purpose is allowed.', 'create', 1),
 -- caption: "watercolor technique for beginners who think they can'' t draw"
-('creative-project', 'Do a two-minute version with whatever'' s on your desk -- pen, marker, whatever.', 'create', 2),
+('creative-project', 'Do a two-minute version with whatever''s on your desk -- pen, marker, whatever.', 'create', 2),
 -- caption: "how I finally finished my album after years of stalling"
 ('creative-project', 'Name the exact reason this project stalled, in one honest sentence.', 'reflect', 3),
 -- caption: "post your unfinished art, nobody'' s is perfect either"
@@ -56,7 +56,7 @@ insert into starter_cards (intent_tag_id, next_action, next_action_type, sort_or
 -- caption: "learn conversational Spanish in 90 days with this method"
 ('learning-skill', 'Say the one phrase from the video out loud, twice, without replaying it.', 'consume', 1),
 -- caption: "beginner guitar chords that unlock 1000 songs"
-('learning-skill', 'Get your hands on whatever you'' re learning with and hold the first shape for ten seconds.', 'create', 2),
+('learning-skill', 'Get your hands on whatever you''re learning with and hold the first shape for ten seconds.', 'create', 2),
 -- caption: "the one Excel formula every analyst should know"
 ('learning-skill', 'Open a blank sheet and type the formula from memory before checking if you got it right.', 'create', 3),
 -- caption: "how I taught myself to code in a year, no bootcamp"
@@ -64,9 +64,9 @@ insert into starter_cards (intent_tag_id, next_action, next_action_type, sort_or
 
 -- home-life -------------------------------------------------
 -- caption: "the fridge organization hack that stopped our food waste"
-('home-life', 'Clear one shelf of your fridge and put the oldest thing where you'' ll actually see it.', 'create', 1),
+('home-life', 'Clear one shelf of your fridge and put the oldest thing where you''ll actually see it.', 'create', 1),
 -- caption: "cancel these subscriptions you forgot you had"
-('home-life', 'Open your bank app and screenshot one subscription you don'' t recognize.', 'decide', 2),
+('home-life', 'Open your bank app and screenshot one subscription you don''t recognize.', 'decide', 2),
 -- caption: "5 minute reset routine before bed that changed everything"
 ('home-life', 'Put one object back where it belongs, then stop -- one object counts.', 'create', 3),
 -- caption: "the folder system that finally organized my important documents"

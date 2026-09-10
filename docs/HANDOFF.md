@@ -62,11 +62,14 @@ with real copy — this was discovered already-done during a session, don't re-p
   domain once production domain/deploy is ready.
 - Repo already has GitHub remote `https://github.com/keolazy/de-hoard.git`; current session
   is committing/pushing the local app/docs state so mobile/cloud Codex can work from GitHub.
+- Reviewed `docs/starter-cards-seed.sql` against the current schema and fixed escaped
+  apostrophe spacing typos; local validation confirms 20 rows, 4 per tag, valid action
+  types, and sort orders 1-4. **Still not run against Supabase.**
 
 ## Next up (in rough order)
 
-1. Review and run `docs/starter-cards-seed.sql` against Supabase (or fix column
-   assumptions first — see Open questions).
+1. Review the destructive `delete from starter_cards...` in `docs/starter-cards-seed.sql`
+   with Nate, then run it against Supabase if approved.
 2. Use GitHub as the remote-work source of truth: mobile/cloud work should start from the
    pushed `keolazy/de-hoard` repo, then pull changes back locally.
 3. Set Supabase auth Site URL/redirect allow list for localhost and the eventual production
