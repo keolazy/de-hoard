@@ -551,7 +551,7 @@ a {
 .river-path {
   position: relative;
   width: min(460px, 100%);
-  min-height: 460px;
+  min-height: 520px;
   isolation: isolate;
 }
 
@@ -564,7 +564,7 @@ a {
 }
 
 .river-path::before {
-  inset: 12% 0 24%;
+  inset: 10% 0 34%;
   border: 44px solid rgb(255 255 255 / 0.32);
   border-top-color: color-mix(in srgb, var(--coral), transparent 74%);
   border-right-color: color-mix(in srgb, var(--teal), transparent 74%);
@@ -575,7 +575,7 @@ a {
 }
 
 .river-path::after {
-  inset: 25% 16%;
+  inset: 22% 16% 34%;
   z-index: -1;
   background: radial-gradient(circle, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0));
   filter: blur(18px);
@@ -583,7 +583,7 @@ a {
 
 .river-flow {
   position: absolute;
-  inset: 11% 0 24%;
+  inset: 9% 0 34%;
   border-radius: 999px;
   background:
     radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--coral), transparent 78%), transparent 22%),
@@ -632,15 +632,16 @@ a {
 
 .river-bubble-clarity {
   --river-delay: 1500ms;
-  right: 20%;
-  bottom: 9%;
+  right: 16%;
+  bottom: 22%;
 }
 
 .river-path p {
   position: absolute;
   left: 4%;
-  bottom: 7%;
-  max-width: 330px;
+  right: 4%;
+  bottom: 2%;
+  max-width: 390px;
   color: color-mix(in srgb, var(--ink), transparent 62%);
   font-family: var(--font-manrope);
   font-size: 18px;
@@ -835,7 +836,7 @@ a {
   }
 
   .river-path {
-    min-height: 360px;
+    min-height: 440px;
     width: min(460px, 100%);
   }
 }
@@ -892,7 +893,7 @@ a {
   }
 
   .river-path {
-    min-height: 330px;
+    min-height: 390px;
   }
 
   .river-bubble {
@@ -902,7 +903,7 @@ a {
   }
 
   .river-path p {
-    max-width: 260px;
+    max-width: 100%;
     font-size: 15px;
   }
 }
