@@ -62,6 +62,8 @@ https://app-nine-sooty-73.vercel.app
 - Reworked the landing hero toward the approved River Path direction: sparse liquid-glass
   bubbles, "Save the spark. Get the summary. Take action.", and the agreed copy hierarchy
   around summary, one clear next step, useful bits, calm queue, and self-knowledge.
+- Palette direction locked: Precision Light / high-tech minimalism as the base, with coral
+  orange reserved for rare action emphasis. Avoid the previous soft Easter-gradient feel.
 - Added `.vercel/**` to ESLint ignores because Vercel generated output was being linted
   after local deploy experiments.
 - Left unrelated untracked `de-hoard.tar.gz` and `docs/design-agent-reference.md` untouched.
@@ -103,6 +105,11 @@ Google Auth Platform Branding/Audience and, later, a custom Supabase auth domain
 - **Landing page has no lifetime-deal pricing copy.** Was it intentionally deferred to
   post-launch, or is it missing? Not yet diffed against the original Artifact design
   for full copy/section parity either — do that once, by eye, before shipping.
+- **Future landing-page tests:** keep the current page as the general-purpose positioning,
+  then consider two focused variants: (1) ADHD-specific copy around shiny-object syndrome,
+  "jack of all trades, master of none", and saved-video overload; (2) a life-reset/take-
+  charge page for people at a low point who want to make a powerful change and regain
+  agency. Nate especially likes the emotional potential of the life-reset angle.
 - **Native app (Expo) is explicitly out of scope for this sprint** — see
   `docs/tasks.md`. Don't build toward it until the web version validates.
 

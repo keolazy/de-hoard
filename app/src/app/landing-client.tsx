@@ -90,9 +90,9 @@ export function LandingClient() {
             <ShaderGradient
               type="plane"
               animate="on"
-              color1="#f6f4ec"
-              color2="#ef5d3f"
-              color3="#1f6259"
+              color1="#f8faf8"
+              color2="#00a88f"
+              color3="#4267ff"
               brightness={1.05}
               grain="on"
               grainBlending={0.14}
