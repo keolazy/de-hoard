@@ -62,32 +62,30 @@ with real copy — this was discovered already-done during a session, don't re-p
   domain once production domain/deploy is ready.
 - Repo already has GitHub remote `https://github.com/keolazy/de-hoard.git`; current session
   is committing/pushing the local app/docs state so mobile/cloud Codex can work from GitHub.
-- Reviewed `docs/starter-cards-seed.sql` against the current schema and fixed escaped
-  apostrophe spacing typos; local validation confirms 20 rows, 4 per tag, valid action
-  types, and sort orders 1-4. **Still not run against Supabase.**
+- Ran the reviewed starter-card seed replacement against Supabase after user approval:
+  15 matching `starter_cards` rows were replaced with 20 rows, 4 per tag.
 
 ## Next up (in rough order)
 
-1. Review the destructive `delete from starter_cards...` in `docs/starter-cards-seed.sql`
-   with Nate, then run it against Supabase if approved.
-2. Use GitHub as the remote-work source of truth: mobile/cloud work should start from the
+1. Use GitHub as the remote-work source of truth: mobile/cloud work should start from the
    pushed `keolazy/de-hoard` repo, then pull changes back locally.
-3. Set Supabase auth Site URL/redirect allow list for localhost and the eventual production
+2. Set Supabase auth Site URL/redirect allow list for localhost and the eventual production
    domain.
-4. Fix the Supabase email template to use
+3. Email magic link template is blocked by Supabase requiring custom SMTP to edit templates;
+   skip for MVP while Google auth works, or set up SMTP later and use
    `/auth/confirm?token_hash={{ .TokenHash }}&type=email`.
-5. Polish Google sign-in display: set Google Auth Platform Branding/Audience, then later
+4. Polish Google sign-in display: set Google Auth Platform Branding/Audience, then later
    configure a custom Supabase auth domain so consent no longer shows the raw Supabase
    project URL.
-6. Enable Apple OAuth provider after Apple Developer credentials are available.
-7. Load onboarding questionnaire chips from the `intent_tags` table instead of
+5. Enable Apple OAuth provider after Apple Developer credentials are available.
+6. Load onboarding questionnaire chips from the `intent_tags` table instead of
    whatever's hardcoded now.
-8. Deploy to Vercel (currently only running locally).
-9. Make starter cards visually distinct in the UI + auto-archive once a user has 3+
+7. Deploy to Vercel (currently only running locally).
+8. Make starter cards visually distinct in the UI + auto-archive once a user has 3+
    real saves.
-10. Mobile-responsive pass across all screens.
-11. Full new-user test run-through, fix what breaks, point a real domain at the deploy.
-12. Launch post to r/ADHD and ADHD-creator channels — doubles as validation and early
+9. Mobile-responsive pass across all screens.
+10. Full new-user test run-through, fix what breaks, point a real domain at the deploy.
+11. Launch post to r/ADHD and ADHD-creator channels — doubles as validation and early
    interest capture toward the $5k lifetime-deal goal.
 
 ## Open questions / decisions needing a human call

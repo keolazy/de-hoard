@@ -53,7 +53,7 @@ with a next action, and mark it done/snoozed/archived. That loop, deployed at a 
 
 ## Day 5 (Fri Sep 5) -- Landing page + content
 - [ ] Port the landing page from the Claude Artifact into real code (same copy/design tokens)
-- [ ] Write the 15-20 starter_cards (3-4 per tag) -- hand-written, not AI-generated
+- [x] Write the 15-20 starter_cards (3-4 per tag) -- hand-written, not AI-generated
 - [ ] Mobile-responsive pass across all screens
 
 ## Day 6 (Sat Sep 6) -- Test + fix
