@@ -5,6 +5,7 @@
 // success, 'error' on failure -- it should never leave a row stuck processing.
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
+import { parsePipelineResult } from "@/lib/pipeline-result";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -35,7 +36,7 @@ Rules:
 - next_action must be completable in 10-20 minutes. Break bigger ideas down to
   a first step, not the whole project.
 - No shame language, no "you should have already..." framing.
-- next_action_type is whichever of consume/create/share/decide/reflect best
+- next_action_type is whichever of ${ACTION_TYPES.join("/")} best
   matches the action itself.
 - intent_tag_id must be exactly one of: ${INTENT_TAGS.join(", ")}.
 - Respond with ONLY a JSON object: {"summary": string, "intent_tag_id": string,
@@ -109,14 +110,7 @@ export async function POST(req: NextRequest) {
     });
 
     const raw = message.content[0].type === "text" ? message.content[0].text : "";
-    const parsed = JSON.parse(raw);
-
-    if (!INTENT_TAGS.includes(parsed.intent_tag_id)) {
-      throw new Error(`unexpected intent_tag_id: ${parsed.intent_tag_id}`);
-    }
-    if (!ACTION_TYPES.includes(parsed.next_action_type)) {
-      throw new Error(`unexpected next_action_type: ${parsed.next_action_type}`);
-    }
+    const parsed = parsePipelineResult(raw);
 
     await supabase
       .from("saves")
