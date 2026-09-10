@@ -615,7 +615,7 @@ a {
 .river-bubble-chaos {
   --river-delay: 0ms;
   left: 36%;
-  top: 19%;
+  top: 16%;
 }
 
 .river-bubble-step {
@@ -626,9 +626,9 @@ a {
 
 .river-bubble-clarity {
   --river-delay: 1400ms;
-  left: 42%;
+  left: 48%;
   right: auto;
-  bottom: 15%;
+  bottom: 25%;
 }
 
 .river-path p {
