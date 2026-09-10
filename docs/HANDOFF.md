@@ -1,0 +1,111 @@
+# HANDOFF — read this first, every session, before touching code
+
+This file is the single source of truth for "what's actually going on" in this repo,
+kept current specifically because work on this project alternates between two paid
+tools on separate usage limits (Claude and Codex CLI, $20/mo each) — whichever one
+picks up next should NOT have to re-derive context from a chat history it can't see.
+
+**Rule for every session, either tool:** before doing anything, read this file plus
+`docs/tasks.md` (the sprint checklist) and `docs/build-plan.md` (the plan/principles).
+Before ending a session (running low on usage, or task complete), UPDATE this file's
+"Last session" and "Next up" sections — a few bullets, not a novel — so the next tool
+in doesn't repeat work or lose a decision. Treat stale info here as worse than no info:
+overwrite, don't append forever.
+
+---
+
+## What this project is
+
+De-Hoard: neurodivergent-first app. Share a TikTok/IG post you'll "get to someday"
+straight from the share sheet; AI turns it into one clear next step. No folders, no
+dashboard, one queue. Part of the "Proven App GTM Challenge" — niche down a proven app
+category, ship ~20% better, sell a lifetime deal, speed-run to $5k MRR-equivalent.
+
+Full plan: `docs/build-plan.md`. Sprint checklist: `docs/tasks.md`. Schema:
+`docs/schema.sql`. Copy voice bank: `docs/quotes.md`. Market research (rarely changes):
+`docs/niches-research.md`.
+
+Mockups still live as Claude Artifacts on purpose (interactive canvases, not files):
+- App Screens: https://claude.ai/code/artifact/1c4cb2e1-9a78-4bfd-bd2f-81a01eb1c53e
+- Landing page (original design): https://claude.ai/code/artifact/594f9ea3-cfde-4cda-abdd-0dccb1616d40
+- Build Tracker (live status page, updated by whichever tool is working): https://claude.ai/code/artifact/e294a0b8-9505-4a57-bd05-9acd171bb585
+
+## Current state (as of 2026-09-09)
+
+Sprint target was Sept 7 launch; running ~2 days behind. Core loop works end-to-end:
+Next.js + Supabase scaffold, auth routes, onboarding, digest/detail screens, starter-card
+seeding, paste-link save, and the Claude-powered pipeline route are all built and
+Supabase-backed (not mocks). Landing page is fully coded (`app/src/app/landing-client.tsx`)
+with real copy — this was discovered already-done during a session, don't re-port it.
+
+## Last session (2026-09-09, Codex)
+
+- Verified auth code/runtime status: tests, lint, and production build pass; local
+  `/digest` redirects unauthenticated users; `/api/saves` returns 401 without a session.
+- Confirmed live Supabase schema is reachable with 5 `intent_tags` and 15 `starter_cards`.
+- Smoke-tested email magic-link confirmation with an admin-generated test link: `/auth/confirm`
+  redirects to `/digest`, writes `top_intent_tags`, inserts starter saves, then the test
+  user/rows were cleaned up.
+- Confirmed Google OAuth currently fails at Supabase with `Unsupported provider: provider is
+  not enabled`, so the remaining auth blocker is dashboard-side provider setup.
+- Clarified Supabase dashboard nav: OAuth/social providers now live under
+  Authentication → Configuration → Sign In / Providers.
+- User reported the Google provider toggle is now enabled in Supabase; still confirm Google
+  Cloud `Client IDs` field, `Client Secret (for OAuth)`, and callback URL are configured,
+  then smoke-test from onboarding.
+- Clarified current Google Cloud UI: Google Auth Platform no longer presents this as a
+  single "OAuth consent screen" setup page; use left nav `Clients` for OAuth Client ID,
+  and `Branding`/`Audience` only if Google requires app metadata.
+- User confirmed Google sign-in works locally. Google consent currently shows the raw
+  Supabase project domain (`pudwzhgshkfxwntvnkth.supabase.co`); next polish is Google
+  Auth Platform branding and, for the domain shown on consent, a custom Supabase auth
+  domain once production domain/deploy is ready.
+- Repo already has GitHub remote `https://github.com/keolazy/de-hoard.git`; current session
+  is committing/pushing the local app/docs state so mobile/cloud Codex can work from GitHub.
+
+## Next up (in rough order)
+
+1. Review and run `docs/starter-cards-seed.sql` against Supabase (or fix column
+   assumptions first — see Open questions).
+2. Use GitHub as the remote-work source of truth: mobile/cloud work should start from the
+   pushed `keolazy/de-hoard` repo, then pull changes back locally.
+3. Set Supabase auth Site URL/redirect allow list for localhost and the eventual production
+   domain.
+4. Fix the Supabase email template to use
+   `/auth/confirm?token_hash={{ .TokenHash }}&type=email`.
+5. Polish Google sign-in display: set Google Auth Platform Branding/Audience, then later
+   configure a custom Supabase auth domain so consent no longer shows the raw Supabase
+   project URL.
+6. Enable Apple OAuth provider after Apple Developer credentials are available.
+7. Load onboarding questionnaire chips from the `intent_tags` table instead of
+   whatever's hardcoded now.
+8. Deploy to Vercel (currently only running locally).
+9. Make starter cards visually distinct in the UI + auto-archive once a user has 3+
+   real saves.
+10. Mobile-responsive pass across all screens.
+11. Full new-user test run-through, fix what breaks, point a real domain at the deploy.
+12. Launch post to r/ADHD and ADHD-creator channels — doubles as validation and early
+   interest capture toward the $5k lifetime-deal goal.
+
+## Open questions / decisions needing a human call
+
+- **`starter_cards` schema has no `source_caption` column.** The seed SQL puts the
+  plausible saved-post caption as a SQL comment for review only. Decide: add a
+  nullable `source_caption text` column (and mirror it into `saves.raw_text` on copy),
+  or drop the caption context entirely. Not yet decided.
+- **Landing page has no lifetime-deal pricing copy.** Was it intentionally deferred to
+  post-launch, or is it missing? Not yet diffed against the original Artifact design
+  for full copy/section parity either — do that once, by eye, before shipping.
+- **Native app (Expo) is explicitly out of scope for this sprint** — see
+  `docs/tasks.md`. Don't build toward it until the web version validates.
+
+## Working agreement (both tools, please follow)
+
+- The committed files in this repo are the source of truth, not conversation memory in
+  either tool — if a chat's understanding conflicts with what's actually in the repo,
+  the repo wins.
+- Planning/spec work can happen in whichever tool is cheapest/fastest at the moment,
+  but the *output* lands here as a committed file before ending the session.
+- Don't touch `.env.local`, Supabase auth config, or run destructive SQL without the
+  user explicitly reviewing it first (see the starter-cards SQL note above).
+- Keep this file short and current — replace stale bullets, don't just append.

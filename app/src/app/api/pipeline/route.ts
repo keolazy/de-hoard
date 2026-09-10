@@ -6,6 +6,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
@@ -67,12 +68,21 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "save_id required" }, { status: 400 });
   }
 
+  const userClient = await createClient();
+  const { data } = await userClient.auth.getClaims();
+  const userId = data?.claims?.sub;
+
+  if (!userId) {
+    return NextResponse.json({ error: "Sign in before processing a save." }, { status: 401 });
+  }
+
   const supabase = createAdminClient();
 
   const { data: save, error: fetchError } = await supabase
     .from("saves")
     .select("id, source_platform, source_url, raw_text")
     .eq("id", save_id)
+    .eq("user_id", userId)
     .single();
 
   if (fetchError || !save) {

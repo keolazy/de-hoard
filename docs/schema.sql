@@ -26,6 +26,11 @@ insert into intent_tags (id, label, color, sort_order) values
   ('learning-skill',  'Learning something new',       '#A3651F', 4),
   ('home-life',        'Home & life admin',            '#7A6BA8', 5);
 
+alter table intent_tags enable row level security;
+
+create policy "intent tags are readable" on intent_tags
+  for select using (true);
+
 -- One row per shared post. The AI pipeline (tag -> summary -> action)
 -- fills in the middle columns after capture.
 create table saves (
@@ -74,6 +79,9 @@ alter table saves enable row level security;
 create policy "own saves only" on saves
   for all using (auth.uid() = user_id);
 
+create policy "can insert own saves" on saves
+  for insert with check (auth.uid() = user_id);
+
 -- Hand-written seed content for the day-one digest -- 3-4 cards per
 -- intent tag, written once by us, not AI-generated. Copied into a new
 -- user's `saves` (with is_starter = true) for each tag they picked on
@@ -86,6 +94,28 @@ create table starter_cards (
     check (next_action_type in ('consume','create','share','decide','reflect')),
   sort_order int default 0
 );
+
+alter table starter_cards enable row level security;
+
+create policy "starter cards are readable" on starter_cards
+  for select using (true);
+
+insert into starter_cards (intent_tag_id, next_action, next_action_type, sort_order) values
+  ('side-business', 'Write down the smallest version of one business idea you keep saving posts about.', 'reflect', 1),
+  ('side-business', 'Pick one saved business idea and list the first person who might want it.', 'decide', 2),
+  ('side-business', 'Open a note and draft the simplest offer in one sentence.', 'create', 3),
+  ('health-fitness', 'Choose one saved routine and do only the first three minutes.', 'create', 1),
+  ('health-fitness', 'Write the next workout you would actually do if it had to take ten minutes.', 'decide', 2),
+  ('health-fitness', 'Save one movement cue from memory without reopening the video.', 'reflect', 3),
+  ('creative-project', 'Open a blank note and describe the creative thing you keep circling back to.', 'reflect', 1),
+  ('creative-project', 'Make one tiny draft: a title, a sketch, a hook, or a first sentence.', 'create', 2),
+  ('creative-project', 'Send one unfinished idea to someone safe and ask what they notice.', 'share', 3),
+  ('learning-skill', 'Pick one saved lesson and write the one term you need to understand first.', 'decide', 1),
+  ('learning-skill', 'Rewatch one minute and pause when you hit the first unfamiliar concept.', 'consume', 2),
+  ('learning-skill', 'Make a three-line cheat sheet from memory before you look anything up.', 'create', 3),
+  ('home-life', 'Choose one saved home tip and apply it to a single surface or drawer.', 'create', 1),
+  ('home-life', 'Write the one life-admin task this save was quietly reminding you about.', 'reflect', 2),
+  ('home-life', 'Set a ten-minute timer and do the first visible step, then stop.', 'decide', 3);
 
 -- ============================================================
 -- v2 -- build once the 30-day plan feature is actually scoped

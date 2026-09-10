@@ -5,7 +5,6 @@
 // questionnaire -> sign-in wall. The questionnaire selection is the real
 // piece of wiring described there (-> starter_cards, Day 2).
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { INTENT_TAGS, IntentTagId } from "@/lib/mock-data";
 
 const STORY_SLIDES = [
@@ -27,9 +26,14 @@ const STORY_SLIDES = [
 ];
 
 export default function Onboarding() {
-  const router = useRouter();
   const [step, setStep] = useState(0); // 0-2 story, 3 questionnaire, 4 sign-in
   const [picked, setPicked] = useState<Set<IntentTagId>>(new Set());
+  const [email, setEmail] = useState("");
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [loadingProvider, setLoadingProvider] = useState<"apple" | "google" | "email" | null>(
+    null
+  );
 
   function toggleTag(id: IntentTagId) {
     setPicked((prev) => {
@@ -47,127 +51,231 @@ export default function Onboarding() {
     setStep((s) => Math.min(s + 1, 4));
   }
 
-  function finishSignIn() {
-    // Real flow (Day 2): write picked tag IDs to Supabase Auth user
-    // metadata (top_intent_tags), seed matching starter_cards into
-    // `saves`, then redirect. Here we just log and move on.
-    console.log("onboarding complete, picked tags:", [...picked]);
-    router.push("/digest");
+  async function startOAuth(provider: "apple" | "google") {
+    setLoadingProvider(provider);
+    setAuthError(null);
+    setAuthNotice(null);
+
+    try {
+      const res = await fetch("/api/auth/oauth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          provider,
+          top_intent_tags: [...picked],
+          next: "/digest",
+        }),
+      });
+      const json = await res.json();
+
+      if (!res.ok || !json.url) {
+        throw new Error(json.error ?? "Could not start sign-in.");
+      }
+
+      window.location.assign(json.url);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : "Could not start sign-in.");
+      setLoadingProvider(null);
+    }
+  }
+
+  async function sendMagicLink(e: React.FormEvent) {
+    e.preventDefault();
+    setLoadingProvider("email");
+    setAuthError(null);
+    setAuthNotice(null);
+
+    try {
+      const res = await fetch("/api/auth/otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          top_intent_tags: [...picked],
+          next: "/digest",
+        }),
+      });
+      const json = await res.json();
+
+      if (!res.ok) {
+        throw new Error(json.error ?? "Could not send sign-in link.");
+      }
+
+      setAuthNotice("Check your email for a sign-in link.");
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : "Could not send sign-in link.");
+    } finally {
+      setLoadingProvider(null);
+    }
   }
 
   const isStory = step < 3;
   const isQuestionnaire = step === 3;
   const isSignIn = step === 4;
+  const progress = Math.min(step + 1, 4);
 
   return (
-    <main className="mx-auto flex min-h-full w-full max-w-sm flex-1 flex-col px-6 py-10">
-      {isStory && (
-        <button
-          onClick={() => setStep(3)}
-          className="self-end font-mono text-[11.5px] text-ink-soft"
-        >
-          Skip
-        </button>
-      )}
+    <main className="app-stage">
+      <section className="phone-shell">
+        <div className="screen-pad flex flex-col">
+          <header className="flex items-center justify-between">
+            <div className="brand-lockup">
+              <span className="brand-mark">DH</span>
+              <span>de-hoard</span>
+            </div>
+            {isStory && (
+              <button
+                onClick={() => setStep(3)}
+                className="min-h-11 rounded-xl px-3 font-mono text-[12px] text-ink-soft transition-colors hover:bg-mist"
+              >
+                Skip
+              </button>
+            )}
+          </header>
 
-      {isStory && (
-        <div className="flex flex-1 flex-col justify-center gap-4">
-          <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-coral-ink">
-            {STORY_SLIDES[step].eyebrow}
-          </span>
-          <h1 className="font-display text-2xl font-extrabold leading-tight">
-            {STORY_SLIDES[step].headline}
-          </h1>
-          <p className="text-[14.5px] leading-relaxed text-ink-soft">
-            {STORY_SLIDES[step].body}
-          </p>
-          <div className="mt-6 flex justify-center gap-2">
-            {STORY_SLIDES.map((_, i) => (
+          <div className="progress-track mt-8" aria-hidden="true">
+            {[0, 1, 2, 3].map((i) => (
               <span
                 key={i}
-                className={`h-1.5 rounded-full transition-all ${
-                  i === step ? "w-5 bg-teal-strong" : "w-1.5 bg-mist-line"
-                }`}
+                className="progress-segment"
+                style={{ "--fill": i < progress ? "100%" : "0%" } as React.CSSProperties}
               />
             ))}
           </div>
-        </div>
-      )}
 
-      {isQuestionnaire && (
-        <div className="flex flex-1 flex-col justify-center gap-5">
-          <div>
-            <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-teal-strong">
-              one quick thing
-            </span>
-            <h1 className="mt-2 font-display text-2xl font-extrabold leading-tight">
-              What&apos;s piling up in your saves right now?
-            </h1>
-            <p className="mt-2 text-[13.5px] text-ink-soft">
-              Pick all that apply -- this shapes what shows up in your queue on day one.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {INTENT_TAGS.map((tag) => {
-              const active = picked.has(tag.id);
-              return (
+          {isStory && (
+            <div key={step} className="flow-enter flex flex-1 flex-col justify-center gap-7">
+              <div className="mini-stack" aria-hidden="true">
+                <span className="mini-card" />
+                <span className="mini-card" />
+                <span className="mini-card" />
+              </div>
+              <div>
+                <span className="eyebrow">{STORY_SLIDES[step].eyebrow}</span>
+                <h1 className="mt-3 font-display text-[32px] font-extrabold leading-[1.04]">
+                  {STORY_SLIDES[step].headline}
+                </h1>
+                <p className="mt-4 text-base leading-7 text-ink-soft">{STORY_SLIDES[step].body}</p>
+              </div>
+            </div>
+          )}
+
+          {isQuestionnaire && (
+            <div className="flow-enter flex flex-1 flex-col justify-center gap-6">
+              <div>
+                <span className="eyebrow text-teal-strong">one quick thing</span>
+                <h1 className="mt-3 font-display text-[30px] font-extrabold leading-[1.06]">
+                  What&apos;s piling up in your saves right now?
+                </h1>
+                <p className="mt-4 text-base leading-7 text-ink-soft">
+                  Pick what fits. Your first queue should feel less blank and more useful.
+                </p>
+              </div>
+              <div className="grid gap-3">
+                {INTENT_TAGS.map((tag, index) => {
+                  const active = picked.has(tag.id);
+                  return (
+                    <button
+                      key={tag.id}
+                      onClick={() => toggleTag(tag.id)}
+                      className="choice-chip stagger-in"
+                      data-active={active}
+                      style={
+                        {
+                          "--i": index,
+                          "--tag-color": tag.color,
+                        } as React.CSSProperties
+                      }
+                    >
+                      <span className="tag-chip mr-2" style={{ "--tag-color": tag.color } as React.CSSProperties}>
+                        {active ? "picked" : "tap"}
+                      </span>
+                      {tag.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {isSignIn && (
+            <div className="flow-enter flex flex-1 flex-col justify-center gap-6">
+              <div className="mini-stack" aria-hidden="true">
+                <span className="mini-card" />
+                <span className="mini-card" />
+                <span className="mini-card" />
+              </div>
+              <div>
+                <span className="eyebrow text-teal-strong">ready</span>
+                <h1 className="mt-3 font-display text-[30px] font-extrabold leading-[1.06]">
+                  Let&apos;s get your someday pile under control.
+                </h1>
+                <p className="mt-4 text-base leading-7 text-ink-soft">
+                  One tap to start. We only see what you choose to share with us.
+                </p>
+              </div>
+              <div className="grid gap-3">
                 <button
-                  key={tag.id}
-                  onClick={() => toggleTag(tag.id)}
-                  className={`rounded-full border px-4 py-2.5 text-sm font-medium transition-colors ${
-                    active
-                      ? "border-teal bg-teal text-white"
-                      : "border-mist-line bg-chip-bg text-ink hover:bg-mist"
-                  }`}
+                  onClick={() => startOAuth("apple")}
+                  disabled={loadingProvider !== null}
+                  className="btn-dark px-5"
                 >
-                  {tag.emoji} {tag.label}
+                  {loadingProvider === "apple" ? "Opening Apple..." : "Continue with Apple"}
                 </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
+                <button
+                  onClick={() => startOAuth("google")}
+                  disabled={loadingProvider !== null}
+                  className="btn-secondary px-5"
+                >
+                  {loadingProvider === "google" ? "Opening Google..." : "Continue with Google"}
+                </button>
+                <form onSubmit={sendMagicLink} className="mt-3 grid gap-3">
+                  <label htmlFor="email" className="eyebrow text-teal-strong">
+                    or use email
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="line-input"
+                    required
+                  />
+                  <button
+                    type="submit"
+                    disabled={loadingProvider !== null}
+                    className="btn-secondary px-5"
+                  >
+                    {loadingProvider === "email" ? "Sending..." : "Send magic link"}
+                  </button>
+                </form>
+                {authError && (
+                  <p role="alert" className="rounded-xl border border-coral bg-chip-bg px-4 py-3 text-sm text-coral-ink">
+                    {authError}
+                  </p>
+                )}
+                {authNotice && (
+                  <p className="rounded-xl border border-mist-line bg-sage px-4 py-3 text-sm text-teal-strong">
+                    {authNotice}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
 
-      {isSignIn && (
-        <div className="flex flex-1 flex-col justify-center gap-4">
-          <div className="mb-2 flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-coral" />
-            <span className="font-mono text-[11.5px] uppercase tracking-[0.06em] text-teal-strong">
-              de-hoard
-            </span>
-          </div>
-          <h1 className="font-display text-2xl font-extrabold leading-tight">
-            Let&apos;s get your someday pile under control.
-          </h1>
-          <p className="text-[13.5px] text-ink-soft">
-            One tap to start. We only ever see what you choose to share with us.
-          </p>
-          <div className="mt-4 flex flex-col gap-3">
+          {!isSignIn && (
             <button
-              onClick={finishSignIn}
-              className="rounded-full bg-black px-5 py-3.5 text-[15px] font-semibold text-white"
+              onClick={next}
+              disabled={isQuestionnaire && picked.size === 0}
+              className="btn-primary mt-8 w-full"
             >
-              Sign in with Apple
+              {isQuestionnaire ? "Continue" : "Next"}
             </button>
-            <button
-              onClick={finishSignIn}
-              className="rounded-full border border-mist-line px-5 py-3.5 text-[15px] font-semibold"
-            >
-              Sign in with Google
-            </button>
-          </div>
+          )}
         </div>
-      )}
-
-      {!isSignIn && (
-        <button
-          onClick={next}
-          disabled={isQuestionnaire && picked.size === 0}
-          className="mt-8 w-full rounded-full bg-coral py-3.5 font-semibold text-white transition-opacity disabled:opacity-40"
-        >
-          {isQuestionnaire ? "Continue" : "Next"}
-        </button>
-      )}
+      </section>
     </main>
   );
 }

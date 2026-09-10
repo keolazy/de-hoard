@@ -17,29 +17,38 @@ with a next action, and mark it done/snoozed/archived. That loop, deployed at a 
 ---
 
 ## Day 1 (Mon Sep 1) -- Foundation
-- [ ] Create Supabase project, deploy `docs/schema.sql` (intent_tags + saves + starter_cards,
+- [x] Create Supabase project, deploy `docs/schema.sql` (intent_tags + saves + starter_cards,
       seed rows included)
-- [ ] Scaffold Next.js app (TypeScript, Tailwind, App Router) in this repo under `app/`
-- [ ] Wire Supabase client (browser + server), `.env.local` from `.env.example`
+- [x] Scaffold Next.js app (TypeScript, Tailwind, App Router) in this repo under `app/`
+- [x] Add Supabase client helpers (browser + server + service role admin) and
+      `.env.example`
+- [x] Fill `.env.local` with live Supabase/Claude values
 - [ ] Deploy empty skeleton to Vercel so Day 2+ work is always shippable, not just local
 
 ## Day 2 (Tue Sep 2) -- Auth + onboarding
-- [ ] Supabase Auth: email + Google sign-in
-- [ ] Onboarding flow: 3-screen story -> questionnaire (multi-select chips from
-      `intent_tags`) -> sign-in wall
-- [ ] On first sign-in: write `top_intent_tags` to user metadata, copy matching
+- [x] Supabase Auth route wiring: Apple OAuth, Google OAuth, and email magic link
+- [x] Mock onboarding flow: 3-screen story -> questionnaire -> sign-in wall
+- [ ] Load questionnaire chips from `intent_tags`
+- [x] On first sign-in: write `top_intent_tags` to user metadata, copy matching
       `starter_cards` into that user's `saves` with `is_starter = true`
+- [ ] Configure Apple/Google providers and redirect URLs in the Supabase dashboard
+- [ ] Update Supabase email template to use `/auth/confirm?token_hash={{ .TokenHash }}&type=email`
 
 ## Day 3 (Wed Sep 3) -- AI pipeline
-- [ ] Serverless route: given a pasted URL, fetch caption via platform oEmbed (fallback:
+- [x] Serverless route scaffold: given a save ID, fetch caption via platform oEmbed (fallback:
       let user paste caption text directly if oEmbed fails)
-- [ ] Claude API call: caption in, structured JSON out
+- [x] Claude API call scaffold: caption in, structured JSON out
       (`summary`, `intent_tag_id`, `next_action`, `next_action_type`)
-- [ ] Write result back to the `saves` row, flip `status` processing -> ready
+- [x] Write result back to the `saves` row, flip `status` processing -> ready/error
+- [x] Wire paste-link UI to insert a Supabase `saves` row and call the pipeline route
 
 ## Day 4 (Thu Sep 4) -- Core loop UI
-- [ ] Digest screen: paste-a-link input + queue list (`action_status = pending`, newest first)
-- [ ] Card detail: do it / snooze / archive, updates `action_status` (+ `snoozed_until`)
+- [x] Mock digest screen: paste-a-link input + queue list
+- [x] Mock card detail: do it / snooze / archive
+- [x] Protect digest/detail routes behind verified Supabase auth
+- [x] Replace digest/detail mock store with Supabase queries/mutations
+- [x] Add real `snoozed_until` behavior
+- [x] Add sign-out control
 - [ ] Starter cards visually distinguishable and auto-archive once 3+ real saves exist
 
 ## Day 5 (Fri Sep 5) -- Landing page + content

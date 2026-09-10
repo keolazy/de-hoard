@@ -23,16 +23,23 @@ up to speed instead of re-explaining the project from scratch.
 
 ```
 docs/
+  HANDOFF.md             read this first -- shared context between Claude and Codex sessions
   build-plan.md        the actual plan: phases, design principles, onboarding logic
   schema.sql            Supabase schema (MVP + v2 tables), matches what's live
   niches-research.md    market research that led to this niche (context, rarely changes)
   quotes.md              rotating quote-pool copy for the app's footer
+  tasks.md                the sprint checklist, day by day
+AGENTS.md / CLAUDE.md    thin pointers telling either tool to read docs/HANDOFF.md first
+app/
+  src/app/               Next.js App Router screens and API routes
+  src/lib/               mock data/store plus Supabase client helpers
 ```
 
-There's no `app/` yet -- per the build plan, Phase 3 (MVP build) hasn't started. When it
-does, the Next.js/Expo app code goes here as `app/` (or wherever the chosen framework
-wants it) alongside these docs, so the whole project -- plan, schema, and code -- lives in
-one place.
+The MVP app now lives in `app/`. It is a Next.js web prototype with polished onboarding
+and digest screens, Supabase-backed auth/saves/starter-card seeding, and an initial
+Claude-powered pipeline route. The remaining launch blockers are dashboard/deployment
+tasks: OAuth provider configuration, email template configuration, Vercel/domain setup,
+and a fresh end-to-end user test.
 
 ## Mockups (still on claude.ai, on purpose)
 
@@ -48,6 +55,9 @@ from these into `app/` and this section can go away.
 
 ## Status
 
-See `docs/build-plan.md` and the Build Tracker link above. As of 2026-09-01: name locked
-(De-Hoard), onboarding questionnaire logic spec'd, Phase 3 step 1 (Next.js + Supabase
-setup) in progress.
+See `docs/build-plan.md`, `docs/tasks.md`, and the Build Tracker link above. As of
+2026-09-09: name locked (De-Hoard), web-only sprint scope locked, Next.js scaffold in
+place, polished onboarding/digest/detail screens in place, Supabase SSR auth routes in
+place, protected app routes, starter-card seeding live against Supabase, paste-link saves
+wired to the pipeline route, and the AI pipeline route scaffolded. Google/Apple OAuth still
+need to be enabled in the Supabase dashboard before social sign-in can complete.
