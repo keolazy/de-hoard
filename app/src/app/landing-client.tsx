@@ -127,7 +127,7 @@ export function LandingClient() {
             <h1 data-hero-reveal className="river-hero-title">
               <span>Save Videos,</span>
               <span>Get Summary,</span>
-              <span>Get Clear Next Steps.</span>
+              <span>Take Action.</span>
             </h1>
             <p data-hero-reveal className="river-spark-line">
               Save the spark. Get the summary. Take action.
