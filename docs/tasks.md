@@ -23,7 +23,7 @@ with a next action, and mark it done/snoozed/archived. That loop, deployed at a 
 - [x] Add Supabase client helpers (browser + server + service role admin) and
       `.env.example`
 - [x] Fill `.env.local` with live Supabase/Claude values
-- [ ] Deploy empty skeleton to Vercel so Day 2+ work is always shippable, not just local
+- [x] Deploy empty skeleton to Vercel so Day 2+ work is always shippable, not just local
 
 ## Day 2 (Tue Sep 2) -- Auth + onboarding
 - [x] Supabase Auth route wiring: Apple OAuth, Google OAuth, and email magic link
@@ -52,7 +52,7 @@ with a next action, and mark it done/snoozed/archived. That loop, deployed at a 
 - [ ] Starter cards visually distinguishable and auto-archive once 3+ real saves exist
 
 ## Day 5 (Fri Sep 5) -- Landing page + content
-- [ ] Port the landing page from the Claude Artifact into real code (same copy/design tokens)
+- [x] Port the landing page from the Claude Artifact into real code (same copy/design tokens)
 - [x] Write the 15-20 starter_cards (3-4 per tag) -- hand-written, not AI-generated
 - [ ] Mobile-responsive pass across all screens
 

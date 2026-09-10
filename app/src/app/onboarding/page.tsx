@@ -15,13 +15,13 @@ const STORY_SLIDES = [
   },
   {
     eyebrow: "how it works",
-    headline: "Share it the second you see it. We turn it into one next step.",
-    body: "No re-watching to remember why you saved it. No manual tagging. Just a caption in, one small action out.",
+    headline: "Share it when you see it. We pull out the useful bit.",
+    body: "No re-watching to remember why you saved it. No manual tagging. Every save lands in one calm place for ideas you actually want to act on.",
   },
   {
     eyebrow: "the payoff",
-    headline: "One queue. One card. Nothing to file, nothing to maintain.",
-    body: "Executive function doesn't need a category system -- it needs one obvious next thing.",
+    headline: "One summary. One clear next step. Nothing to organize.",
+    body: "Executive function doesn't need a category system -- it needs one obvious next thing when you're ready.",
   },
 ];
 

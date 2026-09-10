@@ -23,7 +23,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "De-Hoard",
-  description: "Turn your saved TikToks into a plan you'll actually do.",
+  description: "Save videos now. Get the summary and one clear next step.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

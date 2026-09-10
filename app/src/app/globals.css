@@ -483,6 +483,26 @@ a {
   color: var(--ink-soft);
 }
 
+.hero-bullet-list {
+  display: grid;
+  max-width: 680px;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.hero-bullet-list p {
+  border-left: 4px solid var(--coral);
+  padding-left: 14px;
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.hero-bullet-list strong {
+  color: var(--ink);
+  font-weight: 900;
+}
+
 .landing-actions {
   display: flex;
   flex-wrap: wrap;

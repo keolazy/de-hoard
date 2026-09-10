@@ -30,6 +30,21 @@ const principles = [
   "Steps sized for 10-20 minutes.",
 ];
 
+const heroBullets = [
+  {
+    lead: "Too long; didn't watch?",
+    body: "Save videos now, get the summary and one clear next step.",
+  },
+  {
+    lead: "Stop losing good ideas to the scroll.",
+    body: "Every save lands in one calm home base for things you actually want to act on.",
+  },
+  {
+    lead: "No folders, no guilt, no giant backlog.",
+    body: "Just the next useful thing when you're ready.",
+  },
+];
+
 export function LandingClient() {
   const root = useRef<HTMLElement>(null);
 
@@ -108,11 +123,18 @@ export function LandingClient() {
             <p data-hero-reveal className="eyebrow text-teal-strong">
               for the someday pile
             </p>
-            <h1 data-hero-reveal>Turn saved TikToks into one next step you will actually do.</h1>
+            <h1 data-hero-reveal>Save videos now. Get the summary and one clear next step.</h1>
             <p data-hero-reveal className="landing-lede">
-              Share or paste the post you meant to revisit. De-Hoard reads it, keeps the reason it
-              mattered, and gives you one small action instead of another folder.
+              Share or paste the video you meant to revisit. De-Hoard pulls out the useful
+              bit, gives you one clear next step, and keeps your best ideas in one calm queue.
             </p>
+            <div data-hero-reveal className="hero-bullet-list">
+              {heroBullets.map((bullet) => (
+                <p key={bullet.lead}>
+                  <strong>{bullet.lead}</strong> {bullet.body}
+                </p>
+              ))}
+            </div>
             <div data-hero-reveal className="landing-actions">
               <Link href="/onboarding" className="btn-primary landing-primary">
                 Start with one save

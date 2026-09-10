@@ -23,47 +23,42 @@ category, ship ~20% better, sell a lifetime deal, speed-run to $5k MRR-equivalen
 
 Full plan: `docs/build-plan.md`. Sprint checklist: `docs/tasks.md`. Schema:
 `docs/schema.sql`. Copy voice bank: `docs/quotes.md`. Market research (rarely changes):
-`docs/niches-research.md`.
+`docs/niches-research.md`. Design/automation reference stack:
+`docs/design-agent-reference.md`.
 
 Mockups still live as Claude Artifacts on purpose (interactive canvases, not files):
 - App Screens: https://claude.ai/code/artifact/1c4cb2e1-9a78-4bfd-bd2f-81a01eb1c53e
 - Landing page (original design): https://claude.ai/code/artifact/594f9ea3-cfde-4cda-abdd-0dccb1616d40
 - Build Tracker (live status page, updated by whichever tool is working): https://claude.ai/code/artifact/e294a0b8-9505-4a57-bd05-9acd171bb585
 
-## Current state (as of 2026-09-09)
+## Current state (as of 2026-09-10)
 
 Sprint target was Sept 7 launch; running ~2 days behind. Core loop works end-to-end:
 Next.js + Supabase scaffold, auth routes, onboarding, digest/detail screens, starter-card
 seeding, paste-link save, and the Claude-powered pipeline route are all built and
 Supabase-backed (not mocks). Landing page is fully coded (`app/src/app/landing-client.tsx`)
-with real copy — this was discovered already-done during a session, don't re-port it.
+with real copy and the new emotional positioning:
+"Save videos now. Get the summary and one clear next step." Supabase has 5 `intent_tags`
+and the reviewed starter-card replacement has been run:
+20 `starter_cards`, 4 per tag. Google sign-in works locally.
+Production is live on Vercel:
+https://app-nine-sooty-73.vercel.app
 
-## Last session (2026-09-09, Codex)
+## Last session (2026-09-10, Codex)
 
-- Verified auth code/runtime status: tests, lint, and production build pass; local
-  `/digest` redirects unauthenticated users; `/api/saves` returns 401 without a session.
-- Confirmed live Supabase schema is reachable with 5 `intent_tags` and 15 `starter_cards`.
-- Smoke-tested email magic-link confirmation with an admin-generated test link: `/auth/confirm`
-  redirects to `/digest`, writes `top_intent_tags`, inserts starter saves, then the test
-  user/rows were cleaned up.
-- Confirmed Google OAuth currently fails at Supabase with `Unsupported provider: provider is
-  not enabled`, so the remaining auth blocker is dashboard-side provider setup.
-- Clarified Supabase dashboard nav: OAuth/social providers now live under
-  Authentication → Configuration → Sign In / Providers.
-- User reported the Google provider toggle is now enabled in Supabase; still confirm Google
-  Cloud `Client IDs` field, `Client Secret (for OAuth)`, and callback URL are configured,
-  then smoke-test from onboarding.
-- Clarified current Google Cloud UI: Google Auth Platform no longer presents this as a
-  single "OAuth consent screen" setup page; use left nav `Clients` for OAuth Client ID,
-  and `Branding`/`Audience` only if Google requires app metadata.
-- User confirmed Google sign-in works locally. Google consent currently shows the raw
-  Supabase project domain (`pudwzhgshkfxwntvnkth.supabase.co`); next polish is Google
-  Auth Platform branding and, for the domain shown on consent, a custom Supabase auth
-  domain once production domain/deploy is ready.
-- Repo already has GitHub remote `https://github.com/keolazy/de-hoard.git`; current session
-  is committing/pushing the local app/docs state so mobile/cloud Codex can work from GitHub.
-- Ran the reviewed starter-card seed replacement against Supabase after user approval:
-  15 matching `starter_cards` rows were replaced with 20 rows, 4 per tag.
+- Fixed Vercel deployment path: set project root to `app`, disabled SSO deployment
+  protection, fixed repo-local git identity to `keolazy <keolazy1@gmail.com>`, and
+  pushed deploy-trigger commit `0192b9d`.
+- Confirmed public production alias `https://app-nine-sooty-73.vercel.app` is Ready and
+  points at the latest deployed code; smoke-tested `/`, `/onboarding`, signed-out
+  `/digest` redirect, and unauthenticated `POST /api/saves`.
+- Fixed AI pipeline parsing for fenced Claude JSON responses in commit `1267e47`; tests,
+  lint, and build pass locally.
+- Updated landing/onboarding copy toward the new positioning: "Too long; didn't watch?",
+  "one clear next step", and "one calm home base" for ideas to act on.
+- Added `.vercel/**` to ESLint ignores because Vercel generated output was being linted
+  after local deploy experiments.
+- Left unrelated untracked `de-hoard.tar.gz` and `docs/design-agent-reference.md` untouched.
 
 ## Next up (in rough order)
 
@@ -80,13 +75,18 @@ with real copy — this was discovered already-done during a session, don't re-p
 5. Enable Apple OAuth provider after Apple Developer credentials are available.
 6. Load onboarding questionnaire chips from the `intent_tags` table instead of
    whatever's hardcoded now.
-7. Deploy to Vercel (currently only running locally).
+7. Run full production new-user QA: signup/login → onboarding → seeded digest → save URL
+   → AI processing → do/snooze/archive.
 8. Make starter cards visually distinct in the UI + auto-archive once a user has 3+
    real saves.
 9. Mobile-responsive pass across all screens.
-10. Full new-user test run-through, fix what breaks, point a real domain at the deploy.
+10. Point a real domain at the Vercel deploy and update Google/Supabase auth branding.
 11. Launch post to r/ADHD and ADHD-creator channels — doubles as validation and early
    interest capture toward the $5k lifetime-deal goal.
+
+Context from prior auth session: Google sign-in works locally. Google consent currently
+shows the raw Supabase project domain (`pudwzhgshkfxwntvnkth.supabase.co`); polish via
+Google Auth Platform Branding/Audience and, later, a custom Supabase auth domain.
 
 ## Open questions / decisions needing a human call
 
