@@ -68,6 +68,8 @@ https://app-nine-sooty-73.vercel.app
   `prefers-color-scheme: dark` override; revisit a real dark theme later.
 - River Path hero visual now has a 2-second staged glow loop across chaos → summary →
   step → clarity, with `prefers-reduced-motion` disabling the animation.
+- Adjusted the River Path label placement after visual review: chaos sits higher on the
+  red lane, summary sits on the green lane, and clarity now sits higher on the yellow lane.
 - Added `.vercel/**` to ESLint ignores because Vercel generated output was being linted
   after local deploy experiments.
 - Left unrelated untracked `de-hoard.tar.gz` and `docs/design-agent-reference.md` untouched.
