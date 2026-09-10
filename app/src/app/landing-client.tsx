@@ -33,16 +33,8 @@ const principles = [
 
 const heroBullets = [
   {
-    lead: "Too long; didn't watch?",
-    body: "Save videos now, get the summary and one clear next step.",
-  },
-  {
     lead: "Stop losing good ideas to the scroll.",
     body: "Every save lands in one calm home base for things you actually want to act on.",
-  },
-  {
-    lead: "No folders, no guilt, no giant backlog.",
-    body: "Just the next useful thing when you're ready.",
   },
 ];
 

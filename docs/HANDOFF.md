@@ -81,6 +81,8 @@ https://app-nine-sooty-73.vercel.app
   canvas bounds do not show as a misplaced translucent rectangle.
 - Added a raw landing-copy parking lot line to `docs/quotes.md` around doomscroll
   bookmarks, shiny object syndrome, and execution.
+- Removed two hero bullets from the landing page: the "Too long; didn't watch?" line
+  and the "No folders, no guilt, no giant backlog" line.
 - Added `.vercel/**` to ESLint ignores because Vercel generated output was being linted
   after local deploy experiments.
 - Left unrelated untracked `de-hoard.tar.gz` and `docs/design-agent-reference.md` untouched.
