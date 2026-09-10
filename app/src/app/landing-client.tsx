@@ -114,7 +114,7 @@ export function LandingClient() {
         <div className="landing-hero-grid">
           <div className="landing-copy">
             <p data-hero-reveal className="eyebrow text-teal-strong">
-              from scroll to signal
+              From Doomscroll to Action
             </p>
             <h1 data-hero-reveal className="river-hero-title">
               <span>Save Videos,</span>
@@ -177,7 +177,7 @@ export function LandingClient() {
       <section id="principles" className="landing-section landing-principles">
         <div className="section-heading">
           <p className="eyebrow text-teal-strong">neurodivergent-first</p>
-          <h2>The interface stays quiet because the whole point is less managing.</h2>
+          <h2>Quiet interface. Less Noise. Singular Direction.</h2>
           <AmbientQuote placement="landing" />
         </div>
         <div className="principle-list">
