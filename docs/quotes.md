@@ -2,6 +2,10 @@
 
 Rotating bottom-of-screen lines. Two flavors: stoic/philosophy (below) and light humor (from the mockups -- "the matrix won't hold me back from my dreams," "we're gonna escape the permanent underclass soon guys," "stop being mid at all trades, master of none," "not lazy. just optimizing for dopamine efficiency."). Keep adding to both pools over time.
 
+## Landing copy parking lot
+
+- "Stop hoarding your doomscroll bookmarks in a place you'll never revisit. Shiny object syndrome is a curse this generation all has. Ideas are cheap. Execution is everything."
+
 ## Stoicism & philosophy (20)
 
 1. "The impediment to action advances action. What stands in the way becomes the way." -- Marcus Aurelius

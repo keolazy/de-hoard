@@ -79,6 +79,8 @@ https://app-nine-sooty-73.vercel.app
 - Hero H1 copy now reads: "Save Videos, / Get Summary, / Take Action."
 - The right-side ShaderGradient field is now clipped/masked into an ellipse so its
   canvas bounds do not show as a misplaced translucent rectangle.
+- Added a raw landing-copy parking lot line to `docs/quotes.md` around doomscroll
+  bookmarks, shiny object syndrome, and execution.
 - Added `.vercel/**` to ESLint ignores because Vercel generated output was being linted
   after local deploy experiments.
 - Left unrelated untracked `de-hoard.tar.gz` and `docs/design-agent-reference.md` untouched.
