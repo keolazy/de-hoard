@@ -77,6 +77,8 @@ https://app-nine-sooty-73.vercel.app
 - Reduced the landing hero H1 by roughly 30% across desktop and mobile because the
   "Save Videos..." block was visually overpowering the rest of the first viewport.
 - Hero H1 copy now reads: "Save Videos, / Get Summary, / Take Action."
+- The right-side ShaderGradient field is now clipped/masked into an ellipse so its
+  canvas bounds do not show as a misplaced translucent rectangle.
 - Added `.vercel/**` to ESLint ignores because Vercel generated output was being linted
   after local deploy experiments.
 - Left unrelated untracked `de-hoard.tar.gz` and `docs/design-agent-reference.md` untouched.

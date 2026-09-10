@@ -374,6 +374,9 @@ a {
   width: min(820px, 78vw);
   opacity: 0.28;
   filter: saturate(0.78);
+  clip-path: ellipse(62% 48% at 56% 42%);
+  -webkit-mask-image: radial-gradient(ellipse at 56% 42%, black 0 46%, transparent 74%);
+  mask-image: radial-gradient(ellipse at 56% 42%, black 0 46%, transparent 74%);
   pointer-events: none;
 }
 
