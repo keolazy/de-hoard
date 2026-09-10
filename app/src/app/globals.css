@@ -626,9 +626,9 @@ a {
 
 .river-bubble-clarity {
   --river-delay: 1400ms;
-  left: 48%;
+  left: 45%;
   right: auto;
-  bottom: 34%;
+  bottom: 31%;
 }
 
 .river-path p {

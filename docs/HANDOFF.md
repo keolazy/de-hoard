@@ -72,6 +72,8 @@ https://app-nine-sooty-73.vercel.app
   red lane, summary sits on the green lane, and clarity now sits higher on the yellow lane.
 - Final micro-adjustment: chaos was moved another two nudges upward to sit more centered
   in the red lane.
+- Clarity label was nudged diagonally down-left after visual review to better touch the
+  yellow lane.
 - Added `.vercel/**` to ESLint ignores because Vercel generated output was being linted
   after local deploy experiments.
 - Left unrelated untracked `de-hoard.tar.gz` and `docs/design-agent-reference.md` untouched.
