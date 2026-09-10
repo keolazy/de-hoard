@@ -202,7 +202,7 @@ export function LandingClient() {
       <section className="landing-cta">
         <div className="liquid-panel">
           <p className="eyebrow text-teal-strong">clear one thing</p>
-          <h2>Your saved posts do not need a better filing system. They need a next step.</h2>
+          <h2>Your best saves should not send you back into the scroll. They should move you forward.</h2>
           <AmbientQuote placement="landing" offset={1} className="ambient-quote-panel" />
           <Link href="/onboarding" className="btn-primary landing-primary">
             Start De-Hoard
