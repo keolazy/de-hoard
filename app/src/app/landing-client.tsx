@@ -117,9 +117,9 @@ export function LandingClient() {
               From Doomscroll to Action
             </p>
             <h1 data-hero-reveal className="river-hero-title">
-              <span>Save Videos,</span>
-              <span>Get Summary,</span>
-              <span>Take Action.</span>
+              <span>inspiration.</span>
+              <span>summarized.</span>
+              <span>execute.</span>
             </h1>
             <p data-hero-reveal className="river-spark-line">
               Save the spark. Get the summary. Take action.

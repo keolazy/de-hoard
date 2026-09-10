@@ -76,7 +76,7 @@ https://app-nine-sooty-73.vercel.app
   yellow lane.
 - Reduced the landing hero H1 by roughly 30% across desktop and mobile because the
   "Save Videos..." block was visually overpowering the rest of the first viewport.
-- Hero H1 copy now reads: "Save Videos, / Get Summary, / Take Action."
+- Hero H1 copy now reads: "inspiration. / summarized. / execute."
 - The right-side ShaderGradient field is now clipped/masked into an ellipse so its
   canvas bounds do not show as a misplaced translucent rectangle.
 - Added a raw landing-copy parking lot line to `docs/quotes.md` around doomscroll
