@@ -5,6 +5,7 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ShaderGradient, ShaderGradientCanvas } from "@shadergradient/react";
+import { AmbientQuote } from "@/app/ambient-quote";
 
 gsap.registerPlugin(useGSAP);
 
@@ -206,6 +207,7 @@ export function LandingClient() {
         <div className="section-heading">
           <p className="eyebrow text-teal-strong">neurodivergent-first</p>
           <h2>The interface stays quiet because the whole point is less managing.</h2>
+          <AmbientQuote placement="landing" />
         </div>
         <div className="principle-list">
           {principles.map((principle) => (
@@ -221,6 +223,7 @@ export function LandingClient() {
         <div className="liquid-panel">
           <p className="eyebrow text-teal-strong">clear one thing</p>
           <h2>Your saved posts do not need a better filing system. They need a next step.</h2>
+          <AmbientQuote placement="landing" offset={1} className="ambient-quote-panel" />
           <Link href="/onboarding" className="btn-primary landing-primary">
             Start De-Hoard
           </Link>

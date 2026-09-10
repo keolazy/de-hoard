@@ -56,6 +56,9 @@ https://app-nine-sooty-73.vercel.app
   lint, and build pass locally.
 - Updated landing/onboarding copy toward the new positioning: "Too long; didn't watch?",
   "one clear next step", and "one calm home base" for ideas to act on.
+- Added Ambient Quotes v1 as low-opacity seasoning on landing, onboarding, and digest:
+  curated real-person quotes live in `app/src/lib/quotes.ts` and render through
+  `app/src/app/ambient-quote.tsx`.
 - Added `.vercel/**` to ESLint ignores because Vercel generated output was being linted
   after local deploy experiments.
 - Left unrelated untracked `de-hoard.tar.gz` and `docs/design-agent-reference.md` untouched.

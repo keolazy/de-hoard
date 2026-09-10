@@ -6,6 +6,7 @@
 // piece of wiring described there (-> starter_cards, Day 2).
 import { useState } from "react";
 import { INTENT_TAGS, IntentTagId } from "@/lib/mock-data";
+import { AmbientQuote } from "@/app/ambient-quote";
 
 const STORY_SLIDES = [
   {
@@ -157,6 +158,7 @@ export default function Onboarding() {
                 </h1>
                 <p className="mt-4 text-base leading-7 text-ink-soft">{STORY_SLIDES[step].body}</p>
               </div>
+              {step > 0 && <AmbientQuote placement="onboarding" offset={step} />}
             </div>
           )}
 

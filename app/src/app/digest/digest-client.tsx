@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AmbientQuote } from "@/app/ambient-quote";
 import { tagById } from "@/lib/mock-data";
 import { DigestSave } from "@/lib/save-types";
 
@@ -129,6 +130,7 @@ export function DigestClient({
               <p className="mt-2 text-base leading-7 text-ink-soft">
                 Nothing pending. Paste a link above, or come back later. No streaks, no guilt.
               </p>
+              <AmbientQuote placement="digest" className="mt-5" />
             </div>
           )}
 
@@ -164,6 +166,7 @@ export function DigestClient({
               );
             })}
           </div>
+          {initialSaves.length > 0 && <AmbientQuote placement="digest" offset={1} className="mt-7" />}
         </div>
       </section>
     </main>

@@ -503,6 +503,31 @@ a {
   font-weight: 900;
 }
 
+.ambient-quote {
+  max-width: 520px;
+  color: var(--ink-soft);
+  opacity: 0.62;
+}
+
+.ambient-quote blockquote {
+  font-family: var(--font-manrope);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.55;
+}
+
+.ambient-quote figcaption {
+  margin-top: 8px;
+  font-family: var(--font-jetbrains-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+
+.ambient-quote-panel {
+  margin: 18px auto 0;
+}
+
 .landing-actions {
   display: flex;
   flex-wrap: wrap;
