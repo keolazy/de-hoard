@@ -448,7 +448,7 @@ a {
   max-width: 790px;
   margin-top: 18px;
   font-family: var(--font-manrope);
-  font-size: clamp(52px, 7vw, 92px);
+  font-size: clamp(36px, 5vw, 64px);
   font-weight: 900;
   line-height: 0.96;
   letter-spacing: 0;
@@ -823,7 +823,7 @@ a {
   }
 
   .landing-copy h1 {
-    font-size: clamp(46px, 12vw, 72px);
+    font-size: clamp(32px, 8.5vw, 50px);
   }
 
   .river-path-wrap {
@@ -866,7 +866,7 @@ a {
   }
 
   .landing-copy h1 {
-    font-size: 45px;
+    font-size: 32px;
   }
 
   .landing-actions,

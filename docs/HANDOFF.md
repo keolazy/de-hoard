@@ -74,6 +74,8 @@ https://app-nine-sooty-73.vercel.app
   in the red lane.
 - Clarity label was nudged diagonally down-left after visual review to better touch the
   yellow lane.
+- Reduced the landing hero H1 by roughly 30% across desktop and mobile because the
+  "Save Videos..." block was visually overpowering the rest of the first viewport.
 - Added `.vercel/**` to ESLint ignores because Vercel generated output was being linted
   after local deploy experiments.
 - Left unrelated untracked `de-hoard.tar.gz` and `docs/design-agent-reference.md` untouched.
