@@ -85,6 +85,8 @@ https://app-nine-sooty-73.vercel.app
   and the "No folders, no guilt, no giant backlog" line.
 - Updated landing copy: hero eyebrow is now "From Doomscroll to Action"; quiet-interface
   section headline is now "Quiet interface. Less Noise. Singular Direction."
+- Updated the remaining hero bullet to focus on "infinite shiny-object-syndrome" and
+  every reel/TikTok save landing in one calm home base.
 - Added `.vercel/**` to ESLint ignores because Vercel generated output was being linted
   after local deploy experiments.
 - Left unrelated untracked `de-hoard.tar.gz` and `docs/design-agent-reference.md` untouched.

@@ -33,8 +33,8 @@ const principles = [
 
 const heroBullets = [
   {
-    lead: "Stop losing good ideas to the scroll.",
-    body: "Every save lands in one calm home base for things you actually want to act on.",
+    lead: "Stop losing good ideas to the infinite shiny-object-syndrome.",
+    body: "Every reel/tiktok save lands in one calm home base for things you actually want to act on.",
   },
 ];
 
