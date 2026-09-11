@@ -92,6 +92,8 @@ https://app-nine-sooty-73.vercel.app
   hold off. River Path can become more literal as "save -> summary -> action".
 - Added two parked landing-copy lines to `docs/quotes.md`: shiny object syndrome as a
   capture problem, and Jack of All Trades as a superpower when pointed correctly.
+- Nate approved this as a strong landing-page line and it is parked in `docs/quotes.md`:
+  "De-Hoard keeps the useful part of the video without sending you back into the app designed to distract you."
 - Added `.vercel/**` to ESLint ignores because Vercel generated output was being linted
   after local deploy experiments.
 - Left unrelated untracked `de-hoard.tar.gz` and `docs/design-agent-reference.md` untouched.
