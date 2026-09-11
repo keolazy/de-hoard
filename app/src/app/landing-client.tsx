@@ -5,14 +5,13 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ShaderGradient, ShaderGradientCanvas } from "@shadergradient/react";
-import { AmbientQuote } from "@/app/ambient-quote";
 
 gsap.registerPlugin(useGSAP);
 
 const heroBullets = [
   {
-    lead: "Stop losing good ideas to the infinite shiny-object-syndrome.",
-    body: "Every reel/tiktok save lands in one calm home base for things you actually want to act on.",
+    lead: "Stop losing good ideas to the scroll.",
+    body: "Every TikTok or Reel becomes a calm summary and one next action.",
   },
 ];
 
@@ -88,7 +87,7 @@ export function LandingClient() {
             <h1 data-hero-reveal className="river-hero-title">
               <span>inspiration.</span>
               <span>summarized.</span>
-              <span>execute.</span>
+              <span>made real.</span>
             </h1>
             <p data-hero-reveal className="river-spark-line">
               Save the spark. Get the summary. Take action.
@@ -115,23 +114,12 @@ export function LandingClient() {
           <div data-phone-reveal className="river-path-wrap" aria-label="De-Hoard flow preview">
             <div className="river-path" aria-hidden="true">
               <span className="river-flow" />
-              <span className="river-bubble river-bubble-chaos">chaos</span>
+              <span className="river-bubble river-bubble-chaos">save</span>
               <span className="river-bubble river-bubble-step">summary</span>
-              <span className="river-bubble river-bubble-clarity">clarity</span>
+              <span className="river-bubble river-bubble-clarity">action</span>
               <p>Turns chaotic digital hoarding into self-knowledge.</p>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="landing-cta">
-        <div className="liquid-panel">
-          <p className="eyebrow text-teal-strong">clear one thing</p>
-          <h2>Your best saves should not send you back into the scroll. They should move you forward.</h2>
-          <AmbientQuote placement="landing" offset={1} className="ambient-quote-panel" />
-          <Link href="/onboarding" className="btn-primary landing-primary">
-            Start De-Hoard
-          </Link>
         </div>
       </section>
     </main>

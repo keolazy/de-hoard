@@ -76,7 +76,7 @@ https://app-nine-sooty-73.vercel.app
   yellow lane.
 - Reduced the landing hero H1 by roughly 30% across desktop and mobile because the
   "Save Videos..." block was visually overpowering the rest of the first viewport.
-- Hero H1 copy now reads: "inspiration. / summarized. / execute."
+- Hero H1 copy now reads: "inspiration. / summarized. / made real."
 - The right-side ShaderGradient field is now clipped/masked into an ellipse so its
   canvas bounds do not show as a misplaced translucent rectangle.
 - Added a raw landing-copy parking lot line to `docs/quotes.md` around doomscroll
@@ -96,6 +96,9 @@ https://app-nine-sooty-73.vercel.app
   "De-Hoard keeps the useful part of the video without sending you back into the app designed to distract you."
 - Removed the listicle-like landing sections ("How it works" cards and
   "neurodivergent-first" principle rows), plus nav/CTA links that pointed to them.
+- Landing page is now essentially one first-screen experience: removed the remaining
+  lower CTA section, updated the remaining hero bullet to "Stop losing good ideas to
+  the scroll...", and changed River Path labels to "save -> summary -> action".
 - Added `.vercel/**` to ESLint ignores because Vercel generated output was being linted
   after local deploy experiments.
 - Left unrelated untracked `de-hoard.tar.gz` and `docs/design-agent-reference.md` untouched.
