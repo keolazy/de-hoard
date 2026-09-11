@@ -5,6 +5,8 @@ Rotating bottom-of-screen lines. Two flavors: stoic/philosophy (below) and light
 ## Landing copy parking lot
 
 - "Stop hoarding your doomscroll bookmarks in a place you'll never revisit. Shiny object syndrome is a curse this generation all has. Ideas are cheap. Execution is everything."
+- "Shiny object syndrome doesn't have to be a flaw. It is a capture problem."
+- "Jack of All Trades, Master of None isn't a flaw. It's your superpower when pointed in right direction."
 
 ## Stoicism & philosophy (20)
 

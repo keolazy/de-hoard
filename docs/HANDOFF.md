@@ -87,6 +87,11 @@ https://app-nine-sooty-73.vercel.app
   section headline is now "Quiet interface. Less Noise. Singular Direction."
 - Updated the remaining hero bullet to focus on "infinite shiny-object-syndrome" and
   every reel/TikTok save landing in one calm home base.
+- Nate wants to avoid a long-scrolling landing page if possible: ideal is one first-screen
+  experience, with at most two large sections total. Phone-flow visual preview was rejected;
+  hold off. River Path can become more literal as "save -> summary -> action".
+- Added two parked landing-copy lines to `docs/quotes.md`: shiny object syndrome as a
+  capture problem, and Jack of All Trades as a superpower when pointed correctly.
 - Added `.vercel/**` to ESLint ignores because Vercel generated output was being linted
   after local deploy experiments.
 - Left unrelated untracked `de-hoard.tar.gz` and `docs/design-agent-reference.md` untouched.
