@@ -9,28 +9,6 @@ import { AmbientQuote } from "@/app/ambient-quote";
 
 gsap.registerPlugin(useGSAP);
 
-const flowCards = [
-  {
-    label: "save fast",
-    title: "No folders. No tagging. No extra chore.",
-  },
-  {
-    label: "read less",
-    title: "Get the useful bit without rewatching.",
-  },
-  {
-    label: "move next",
-    title: "One small action turns ideas into momentum.",
-  },
-];
-
-const principles = [
-  "No folders to maintain.",
-  "No streaks, guilt, or red badges.",
-  "Starter cards so day one is not blank.",
-  "Steps sized for 10-20 minutes.",
-];
-
 const heroBullets = [
   {
     lead: "Stop losing good ideas to the infinite shiny-object-syndrome.",
@@ -63,13 +41,6 @@ export function LandingClient() {
         "-=0.45"
       );
 
-      gsap.from("[data-flow-card]", {
-        y: 20,
-        opacity: 0,
-        duration: 0.5,
-        stagger: 0.08,
-        scrollTrigger: undefined,
-      });
     },
     { scope: root }
   );
@@ -105,8 +76,6 @@ export function LandingClient() {
             <span>de-hoard</span>
           </Link>
           <nav aria-label="Primary navigation" className="landing-nav-links">
-            <a href="#how">How it works</a>
-            <a href="#principles">Why it helps</a>
             <Link href="/digest">Open app</Link>
           </nav>
         </header>
@@ -140,9 +109,6 @@ export function LandingClient() {
               <Link href="/onboarding" className="btn-primary landing-primary">
                 Start with one save
               </Link>
-              <a href="#how" className="btn-secondary landing-secondary">
-                See the flow
-              </a>
             </div>
           </div>
 
@@ -155,38 +121,6 @@ export function LandingClient() {
               <p>Turns chaotic digital hoarding into self-knowledge.</p>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section id="how" className="landing-section">
-        <div className="section-heading">
-          <p className="eyebrow text-coral-ink">how it works</p>
-          <h2>Save fast. Read less. Move next.</h2>
-        </div>
-        <div className="flow-grid">
-          {flowCards.map((card, index) => (
-            <article key={card.label} data-flow-card className="queue-card landing-flow-card">
-              <span className="tag-chip">{String(index + 1).padStart(2, "0")}</span>
-              <p className="eyebrow">{card.label}</p>
-              <h3>{card.title}</h3>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section id="principles" className="landing-section landing-principles">
-        <div className="section-heading">
-          <p className="eyebrow text-teal-strong">neurodivergent-first</p>
-          <h2>Quiet interface. Less Noise. Singular Direction.</h2>
-          <AmbientQuote placement="landing" />
-        </div>
-        <div className="principle-list">
-          {principles.map((principle) => (
-            <div key={principle} className="principle-row">
-              <span aria-hidden="true" />
-              <p>{principle}</p>
-            </div>
-          ))}
         </div>
       </section>
 
