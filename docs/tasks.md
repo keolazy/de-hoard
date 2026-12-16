@@ -91,8 +91,8 @@ with a next action, and mark it done/snoozed/archived. That loop, deployed at a 
 ---
 
 ## Current launch blockers (readiness review 2026-12-01)
-- [ ] Patch/triage production dependency findings: npm audit --omit=dev reports 1 critical
-      (Next.js) and 3 high (sharp, source-map-js, zod); evaluate applicability, update and verify
+- [x] Patch production dependencies (Dec 16: Next 16.5.2 and compatible transitive fixes;
+      full npm audit clean, 52 app tests/18 worker tests/lint/build passed)
 - [ ] Host authenticated transcription worker and set Vercel VIDEO_WORKER_URL/TOKEN
 - [ ] Confirm/fund production AI summarization (local Codex login does not serve Vercel)
 - [ ] Real new Google user on live domain: save -> transcript/summary/actions -> reload ->
@@ -104,7 +104,8 @@ with a next action, and mark it done/snoozed/archived. That loop, deployed at a 
 - [ ] Add privacy/data-handling explanation, deletion request path and support contact
 - [ ] Add minimal signup/processing-success/failure/first-action/upgrade measurement
 - [ ] Set intentional global budgets (live Dec 1: 30/day, 100 total, 0 used) before wider traffic
-- [ ] Commit/push audited source and ensure deployed release is reproducible
+- [x] Commit/push audited source and deploy portfolio release (Dec 16: public GitHub repo,
+      Supabase setup docs, Vercel READY and live signed-in persistence/isolation checked)
 
 ---
 

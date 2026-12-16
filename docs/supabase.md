@@ -75,3 +75,9 @@ With no policies this denies normal browser clients access; it does not delete r
 Deploy the `app/` directory with its own environment variables. Add the three Supabase variables above and, when ready, the hosted worker URL/token and production inference key. Never upload `.env.local` or local `.vercel` state. Configure Supabase's production callback allowlist for the deployed URL.
 
 Free projects can be paused; a paused project prevents sign-in and database-backed screens from working. Resume the existing project in its dashboard before testing. Dashboard usage with no active projects is not proof that stored data is empty. Avoid presenting the fictional `/demo` as proof of live database writes.
+
+## Verification record — December 16, 2026
+
+The existing project was resumed after a Free-plan pause. Live catalog inspection found RLS disabled on `intent_tags`, `starter_cards`, and `plan_sources`. Read-only policies were added for the two public catalogs and RLS enabled on all three; all ten application tables now report RLS enabled. Existing user data was retained.
+
+Live API checks verified signed-in save creation/read/update, cross-user read/update isolation, public catalog reads, denied access to private quota tables/functions, and Google-only free-processing eligibility. Temporary test accounts and their fixtures were removed; no model credits were spent. The fresh-project source schema was also executed in embedded Postgres and passed ownership checks. The deployed Vercel app also rendered an authenticated digest and card detail from a persisted test fixture; its mark-done API updated Postgres and a queue reload reflected the change. These checks do not replace a full security audit or establish live Google OAuth/video-worker availability.

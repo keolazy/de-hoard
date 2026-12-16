@@ -31,11 +31,12 @@ Mockups still live as Claude Artifacts on purpose (interactive canvases, not fil
 - Landing page (original design): https://claude.ai/code/artifact/594f9ea3-cfde-4cda-abdd-0dccb1616d40
 - Build Tracker (live status page, updated by whichever tool is working): https://claude.ai/code/artifact/e294a0b8-9505-4a57-bd05-9acd171bb585
 
-## Current state (Dec 1 implementation; availability checked Dec 16)
+## Current state (2026-12-16)
 
-**Availability:** Supabase project `pudwzhgshkfxwntvnkth` is paused again as of Dec 16.
-Dashboard says data is retained and project can be resumed until Jan 13, 2028.
-Earlier successful auth/persistence checks below describe Dec 1, not current availability.
+**Availability:** Supabase project `pudwzhgshkfxwntvnkth` restored Dec 16. Live Vercel
+signed-in digest/detail, persisted card, mark-done API and reload passed with an isolated
+test account. Two-user database isolation passed; test users/fixtures removed. All ten
+public application tables have RLS enabled after repairing three confirmed gaps.
 
 **Authenticated local app:** Supabase restored. Real signed-in video → Whisper → Codex
 summary/action → per-user persistence → done passed in 27 seconds before trial limits.
@@ -50,43 +51,52 @@ application safeguards are now deployed to Vercel. See `worker/README.md` safegu
 **Preview:** existing browser-local cards remain viewable at `/preview`, but anonymous
 processing is closed; Add/Retry directs to sign-in. New work uses the metered `/digest`.
 
-**Production:** https://app-nine-sooty-73.vercel.app now serves this code (Dec 1 deployment).
-Production still uses Claude (insufficient API credits) and needs worker hosting. Local
+**Production:** https://app-nine-sooty-73.vercel.app serves this code (Dec 16 deployment).
+Production still uses Claude (previously insufficient API credits; not rechecked) and needs worker hosting. Local
 summaries use Nate's Codex CLI login. Google enabled/Apple disabled confirmed via read-only
 Supabase settings; `.env.local`, auth configuration and original app data are unchanged.
 
 ## Last session (2026-12-16, Codex — public portfolio release)
 
-- Nate authorized pushing the project, deploying it, and making GitHub public for a job
-  application. Secret scans passed staged source and all available history before release;
-  actual environment/deployment credentials remain ignored. Existing source and demo work
-  from prior sessions is included in this release.
+- Nate authorized a GitHub push, live deployment, and public repository for a job
+  application. Source release e2db670 pushed to origin/master; keolazy/de-hoard is
+  confirmed PUBLIC with /demo as its homepage. Staged source and available Git history
+  secret scans passed; real environment files and deployment credentials remain ignored.
 - Replaced stale README with live/demo links, architecture, setup, tests, and honest
-  processing limitations. Added docs/supabase.md covering schema, OAuth setup, RLS,
-  private quota RPCs, verification and deployment. Source schema now enables RLS on
-  plan_sources with no browser policies; live fix is NOT yet applied.
+  processing limitations. Added docs/supabase.md covering schema, OAuth, RLS, private
+  quota RPCs, deployment and verification. Source schema now protects plan_sources.
 - Updated Next/eslint-config-next to 16.5.2 and compatible transitive security fixes.
-  npm audit reports zero vulnerabilities. All 52 app tests, 18 worker tests, lint and
-  production build passed. Live /demo renders; expansion from four to ten cards verified.
-- Resumed existing Supabase project through dashboard without changing auth/env settings.
-  Dashboard currently reports restoration in progress (minutes to several hours); API
-  hostname still unresolved during checks. No live data or RLS verification yet.
-- Production deploy must run from repository root because Vercel project's root directory
-  is app/. Deploying from app/ fails with missing root-directory error. Current deployment
-  is being verified; final release status recorded below after completion.
+  Full npm audit reports zero vulnerabilities. All 52 app tests, 18 worker tests, lint
+  and production build passed. Fresh schema executed in embedded Postgres: six tables
+  have RLS; own save persists; foreign insert/read/update denied.
+- Resumed existing Supabase project without changing auth settings or env files.
+  Live catalog found intent_tags, starter_cards, plan_sources lacked RLS. Added public
+  read-only policies for the first two and enabled RLS on all three. Rechecked: all ten
+  application tables protected. Existing data retained (5 tags, 20 starter cards, 2 saves).
+- Live API tests verified two-user ownership isolation, private quota access denial,
+  public catalog access and Google-required trial eligibility. Live Vercel authenticated
+  /digest and /digest/[id] rendered an actual persisted fixture; PATCH marked it done
+  and reload removed it from queue. All three temporary test users/fixtures removed.
+  No AI credits spent. Google browser OAuth and production video ingestion not retested.
+- Production deploy dpl_3YcAMKWEGHzbP95Du6insr7BDPEj is READY at
+  https://app-nine-sooty-73.vercel.app. Public demo filter, expand and action summaries
+  verified. Landing/demo/onboarding 200, unauthenticated digest redirects, save/pipeline
+  POSTs 401, production preview API 404. Deploy from repository root: Vercel root is app/.
+- macOS briefly retained negative DNS cache after restoration; a process-local fresh
+  resolver enabled initial API checks, then normal DNS worked for live app verification.
 
 ## Next up
 
-1. When Supabase restoration finishes, verify data, auth, quotas and live RLS. Confirm
-   plan_sources warning and enable RLS on that existing unused table; source is fixed.
-   Check two-user isolation and actual signed-in persistence before claiming live verification.
+1. Portfolio links are public and database-backed persistence is verified. Recheck project
+   availability before applications/interviews: Supabase Free can pause after inactivity.
+   Google OAuth/browser onboarding remains worth a fresh real-user check.
 2. Host/configure transcription worker and fund production inference; then test an actual
    signed-in URL end to end. Public /demo is fictional and does not prove live ingestion.
 3. Fix snooze return and failed action-response handling; add privacy/support/deletion
    paths and paid entitlements before broad traffic. Free processing retains three-credit
    identity limit and shared ceilings. Do not remove caps for portfolio visitors.
-4. Hooks remain enabled locally; scan changes/history before future pushes. Supabase
-   Free projects can pause, so check availability before sharing authenticated features.
+4. Hooks remain enabled locally; scan source/history before future pushes. No license
+   grant or paid-plan implementation was added merely by making the repository public.
 
 ## Open questions / decisions needing a human call
 

@@ -17,7 +17,7 @@ A portfolio project built with Next.js, TypeScript, Supabase Auth/Postgres, and 
 
 ## Deployment status
 
-The demo is available without signup. **Dec 16, 2026: the existing Supabase project is restoring after a Free-plan pause; authenticated features are unavailable until recovery completes.** The authenticated app uses Supabase for accounts, saved cards, and quotas. **New video processing on Vercel requires a separately hosted worker and funded inference.** These are not bundled with the frontend deployment. Local authenticated URL → transcript → summary → persisted card was verified previously; see [handoff](docs/HANDOFF.md) for current verification and operational status. Paid subscriptions and automatic Instagram bookmark import are not implemented.
+The demo is available without signup. The authenticated app uses Supabase for accounts, saved cards, and quotas. **New video processing on Vercel requires a separately hosted worker and funded inference.** These are not bundled with the frontend deployment. Supabase was restored and database persistence/isolation rechecked on Dec 16, 2026. Local authenticated URL → transcript → summary → persisted card was verified previously; see [handoff](docs/HANDOFF.md) for current verification and operational status. Paid subscriptions and automatic Instagram bookmark import are not implemented.
 
 ## Run locally
 
