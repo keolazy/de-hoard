@@ -11,7 +11,7 @@ Supabase supplies authentication and Postgres persistence. Transcription and mod
 5. In Authentication → URL Configuration set your Site URL and allow the app callbacks, for example `http://localhost:3000/auth/callback` and `https://YOUR-APP.vercel.app/auth/callback`. Use the exact production domain you deploy.
 6. Start the app, select onboarding interests, and sign in with Google. Selected interests are stored in user metadata; starter cards are copied into the user's private queue. Existing email users may sign in, but email-only identities cannot process free videos.
 
-Configure a hosted HTTPS worker and matching `VIDEO_WORKER_TOKEN`, plus `ANTHROPIC_API_KEY`, for production processing. See [worker setup](../worker/README.md). Setting Supabase credentials alone does not enable video processing.
+Configure a hosted HTTPS worker and matching `VIDEO_WORKER_TOKEN`, plus `OPENAI_API_KEY`, for production processing. See [worker setup](../worker/README.md). Setting Supabase credentials alone does not enable video processing.
 
 ## Data model
 
@@ -72,7 +72,7 @@ With no policies this denies normal browser clients access; it does not delete r
 
 ## Vercel
 
-Deploy the `app/` directory with its own environment variables. Add the three Supabase variables above and, when ready, the hosted worker URL/token and production inference key. Never upload `.env.local` or local `.vercel` state. Configure Supabase's production callback allowlist for the deployed URL.
+Deploy the `app/` directory with its own environment variables. Add the three Supabase variables above and, when ready, the hosted worker URL/token and OpenAI API key. Never upload `.env.local` or local `.vercel` state. Configure Supabase's production callback allowlist for the deployed URL.
 
 Free projects can be paused; a paused project prevents sign-in and database-backed screens from working. Resume the existing project in its dashboard before testing. Dashboard usage with no active projects is not proof that stored data is empty. Avoid presenting the fictional `/demo` as proof of live database writes.
 

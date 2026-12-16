@@ -17,7 +17,8 @@ from urllib.parse import urlsplit, urlunsplit
 MAX_SECONDS = 180
 MAX_BYTES = 50 * 1024 * 1024
 MAX_TEXT = 20000
-JOB_TIMEOUT = 240
+# Hosted HTTP platforms can have a shorter request deadline than local development.
+JOB_TIMEOUT = min(240, max(30, int(os.environ.get('VIDEO_JOB_TIMEOUT', '240'))))
 ALLOWED_EXTRACTORS = ['instagram', 'tiktok', r'vm\.tiktok']
 BUSY = threading.BoundedSemaphore(1)
 RETRIEVAL_ERROR = 'Could not retrieve this video. It may be private, removed, require login, or be blocked by the platform.'

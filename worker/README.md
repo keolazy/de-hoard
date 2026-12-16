@@ -1,10 +1,10 @@
 # Video → transcript → summary
 
 The existing Next.js app calls this worker to retrieve the **actual audio** of a
-public Instagram Reel/TikTok video and transcribe it locally. Claude receives the
+public Instagram Reel/TikTok video and transcribe it locally. OpenAI receives the
 transcript plus caption context to produce the existing summary/next-action card.
 The video/audio is temporary and deleted after each attempt. Speech recognition
-does not consume LLM tokens. Summarization uses the app's existing Claude API key.
+does not consume LLM tokens. Production summaries use a server-only OpenAI API key, with billing separate from a Codex/ChatGPT subscription.
 
 ## Trial safeguards (2026-12-01)
 
@@ -31,7 +31,7 @@ or these RPCs; missing RPCs/errors fail closed. Defaults:
 - 30 AI starts/day across the app, **100 AI starts total** until the owner raises it.
 - 100 retrieval jobs/day app-wide; 10 starts/Google identity per rolling 24 hours.
 - 20 seconds between starts, 5-minute leases; expired uncharged reservations are reclaimed.
-- Existing 3-minute/50MB media bounds, bounded transcript input and 45-second AI timeout.
+- Existing 3-minute/50MB media bounds, bounded transcript input and 45-second AI timeout and 800 output-token ceiling.
 
 Inspect/change shared settings as the project owner in Supabase SQL Editor:
 
@@ -48,7 +48,7 @@ set daily_summary_limit=60, lifetime_summary_limit=200 where id=1;
 
 These are call-count ceilings, not a meter of remaining Codex subscription tokens.
 The authenticated development app uses the installed Codex CLI's ChatGPT login;
-transcripts go to OpenAI. Production retains its separately billed Claude implementation
+transcripts go to OpenAI. Production uses the separately billed OpenAI Responses API
 and still needs hosted worker/inference configuration plus deployment of this code.
 
 `/preview` remains available in development for viewing existing browser-local cards.
@@ -65,32 +65,72 @@ trusted-edge IP throttles and invite codes for an early cohort. Google OAuth alo
 not prevent someone making multiple Google accounts. CAPTCHA/provider dashboard changes
 and associated secrets require Nate's review and were not enabled in this session.
 
-## Per-credit economics (estimate, 2026-12-01)
+## Per-credit economics (OpenAI switch, 2026-12-16)
 
-The Dec 1 interest/action update adds 1–3 interests and 2–3 action bullets to the same
-summary call. No additional call/credit is used. Expect somewhat more output tokens
-(roughly 300–450 rather than 250); at 800–1,500 input tokens, summary API fees would
-be about $0.007–$0.012. The 512 output-token ceiling is unchanged.
+The default production model is `gpt-6.1-terra` with reasoning disabled, strict JSON
+output, no tools, response storage disabled and an 800-output-token ceiling. One call
+returns the summary, interests and action bullets. A model override must support the
+Responses API, JSON schema and `reasoning.effort=none`.
 
-One credit covers one video (up to 3 minutes), local Whisper transcription and one
-summary/action attempt. Typical summary payload assumption: 800 input tokens and
-250 output tokens; longer clips roughly 1,500 input / 350 output. These are estimates,
-not measured Codex usage. Captions, language and verbosity change actual usage.
+At the documented $1/million input and $5/million output tokens, 800–1,500 input plus
+300–450 output tokens costs approximately $0.0023–$0.00375 for a completed summary.
+These are assumptions, not measured live usage. Whisper compute, idle/cold-start time,
+retrieval, hosting and network costs are additional. Three credits never reset; existing
+shared usage caps remain enforced. See [official model pricing](https://developers.openai.com/api/docs/models/gpt-6.1-terra).
 
-The configured production model, Claude Sonnet 4.5, costs $3/million input tokens and
-$15/million output tokens: $0.00615 for the typical example, $0.00975 for the longer
-example. Budget approximately $0.005–$0.01 per credit, or $0.015–$0.03 per full trial,
-for summary API fees alone. [Official Claude pricing](https://platform.claude.com/docs/en/about-claude/pricing).
-Whisper has no transcription API charge here; hosting, CPU, retrieval services,
-storage and payment fees are additional. The local Codex CLI consumes Nate's personal
-subscription allowance; the Claude calculation does not measure that allowance.
+Local Codex CLI use consumes the signed-in subscription's allowance. That login is
+never uploaded to the host. The hosted app requires an OpenAI API key with available
+API balance; no Claude subscription or Anthropic key is required. Paid subscriptions
+for de-hoard users are still not implemented.
 
-Recommended starting offer (proposal, not activated): $4.99/month for 50 videos,
-with the same 3-minute bound. Summary API fees would be roughly $0.25–$0.50 if all
-50 credits are used. Trial credits never reset. The digest displays a monthly-plan
-coming-soon message at zero available credits; it does not collect payments or grant
-paid entitlements. Before selling: implement checkout, verified billing webhooks,
-server-side subscription allowances, cancellation handling and adjust shared caps.
+## Deploy the worker on Modal
+
+A deployment definition is in `worker/modal_app.py`. It builds Python 3.12, FFmpeg,
+pinned worker dependencies and cached Whisper `small` weights. It uses two CPU cores,
+4 GiB RAM, at most one container, one active transcription, zero minimum containers,
+and a 60-second idle window. No app environment files are part of the worker image.
+The worker receives only its own bearer token, never database or OpenAI credentials.
+
+Modal currently lists a free Starter plan with $30/month compute credits; availability
+and billing depend on your own account. Set a workspace budget in the dashboard before
+wider sharing. Scaling/container limits bound concurrency, not an exact dollar budget.
+[Modal pricing](https://modal.com/pricing).
+
+From the repository root:
+
+```sh
+uv run --python python3.12 --with modal==1.7.0 modal token new --profile de-hoard
+# Create a Modal Secret named de-hoard-video-worker containing VIDEO_WORKER_TOKEN.
+# Generate a strong random token; enter it only in the host and Vercel secret settings.
+uv run --python python3.12 --with modal==1.7.0 modal deploy worker/modal_app.py
+```
+
+Set Vercel production `VIDEO_WORKER_URL` to the deployed HTTPS base URL,
+`VIDEO_WORKER_TOKEN` to the matching secret, and `OPENAI_API_KEY` to a funded project
+API key. `OPENAI_SUMMARY_MODEL` optionally overrides the default. Redeploy from the
+repository root (the Vercel project already selects `app/` as its root directory).
+Do not paste keys into chat, commit them, or upload a Codex login.
+
+Modal's HTTP deadline is 150 seconds. This deployment caps each job at 120 seconds
+(`VIDEO_JOB_TIMEOUT`) so a timed-out job returns a safe error before that deadline;
+the default local worker retains its 240-second cap. Cold starts and unusually slow
+retrieval/transcription can still fail. Requests are not redirected with the bearer token.
+Health checks do not prove platform retrieval; test a real public Instagram/TikTok video
+from the deployed host. Platform blocks on data-center IPs must be surfaced as errors.
+[Modal request deadlines](https://modal.com/docs/guide/webhook-timeouts).
+
+December 16 deployment: `https://keolazy--de-hoard-video-worker-serve.us-east.modal.run`.
+Health returned 200, unauthenticated transcription returned 401, and the authenticated
+endpoint transcribed the project's 63.83-second public Instagram Reel in 28.5 seconds
+(1,406 transcript characters, 22 segments). Vercel's matching URL/token and restricted
+OpenAI key are configured as production secrets. The API key has a $5 monthly limit;
+provider enforcement may lag, so the app's own call ceilings remain important.
+
+OpenAI balance was $0 with no payment method configured; the complete hosted app
+summary test is still blocked on account funding. No hosted model success is claimed. Processing is temporarily paused with
+`processing_limits.enabled=false` to preserve trial credits until API funding is available.
+After a controlled summary succeeds, re-enable the switch and test the full signed-in flow. Production save/processing routes fail before charging credits when
+those required deployment settings are absent.
 
 ## Run locally
 
@@ -124,7 +164,7 @@ then run `python worker/worker.py` from the repository root.
 - Single video, maximum 3 minutes and 50 MB. One active worker job at a time.
   A busy worker returns an explicit retryable error rather than an unbounded queue.
 - Each job has a 240-second hard timeout. The Next.js request allows 245 seconds for
-  transcription and 45 seconds for Claude (route maximum 300 seconds).
+  transcription and 45 seconds for the summary (route maximum 300 seconds).
 - The worker canonicalizes platform URLs, restricts extractors, blocks connections
   to non-public IPs including redirect destinations, and uses argument arrays for
   ffmpeg. Temporary files are removed on success, failure, and timeout.

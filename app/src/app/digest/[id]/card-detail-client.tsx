@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { tagById } from "@/lib/mock-data";
 import { DetailSave, SaveActionStatus } from "@/lib/save-types";
 
-export function CardDetailClient({ save, preview }: { save: DetailSave; preview?: {
+export function CardDetailClient({ save, transcript, preview }: { save: DetailSave; transcript?: ReactNode; preview?: {
   onBack: () => void; onAct: (status: SaveActionStatus) => void; onRetry: () => Promise<void>;
   transcript?: ReactNode; error?: string; onRestore?: () => void;
 } }) {
@@ -95,7 +95,7 @@ export function CardDetailClient({ save, preview }: { save: DetailSave; preview?
                 </ul>
               </section>
             )}
-            {preview?.transcript}
+            {transcript ?? preview?.transcript}
 
             {save.source_url && (
               <a

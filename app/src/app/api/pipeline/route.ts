@@ -39,6 +39,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "This save has no video URL." }, { status: 400 });
   }
 
+  // Fail before reserving/charging a credit when deployment setup is incomplete.
+  if (process.env.NODE_ENV === "production" &&
+    (!process.env.OPENAI_API_KEY || !process.env.VIDEO_WORKER_URL || !process.env.VIDEO_WORKER_TOKEN)) {
+    await supabase.from("saves").update({ status: "error" })
+      .eq("id", saveId).eq("user_id", userId).is("processed_at", null);
+    return NextResponse.json({ error: "Video processing is temporarily unavailable. Please try again later." }, { status: 503 });
+  }
+
   let lease;
   try {
     lease = await reserveProcessing(supabase, userId, saveId);
@@ -66,7 +74,7 @@ export async function POST(req: NextRequest) {
     succeeded = true;
     return NextResponse.json({ ok: true });
   } catch (error) {
-    // Anthropic API errors can include request details; expose only app/worker errors.
+    // Provider API errors can include request details; expose only app/worker errors.
     const message = error instanceof ProcessingLimitError ? error.message : error instanceof Error && !('status' in error)
       ? error.message : "AI summarization failed. Your transcript is saved; please retry.";
     return NextResponse.json({ error: message }, { status: error instanceof ProcessingLimitError ? error.status : 502 });

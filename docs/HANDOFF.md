@@ -52,51 +52,67 @@ application safeguards are now deployed to Vercel. See `worker/README.md` safegu
 processing is closed; Add/Retry directs to sign-in. New work uses the metered `/digest`.
 
 **Production:** https://app-nine-sooty-73.vercel.app serves this code (Dec 16 deployment).
-Production still uses Claude (previously insufficient API credits; not rechecked) and needs worker hosting. Local
-summaries use Nate's Codex CLI login. Google enabled/Apple disabled confirmed via read-only
+Production now uses OpenAI Responses API (`gpt-6.1-terra`, reasoning disabled), replacing
+Claude at Nate's request. Modal worker is deployed and real Reel transcription passed.
+An OpenAI project/key is configured, but API balance is $0; full hosted summary is pending
+funding. Local summaries continue using Nate's Codex CLI login. Google enabled/Apple disabled confirmed via read-only
 Supabase settings; `.env.local`, auth configuration and original app data are unchanged.
 
-## Last session (2026-12-16, Codex — public portfolio release)
+## Last session (2026-12-16, Codex — hosted worker and OpenAI switch)
 
-- Nate authorized a GitHub push, live deployment, and public repository for a job
-  application. Source release e2db670 pushed to origin/master; keolazy/de-hoard is
-  confirmed PUBLIC with /demo as its homepage. Staged source and available Git history
-  secret scans passed; real environment files and deployment credentials remain ignored.
-- Replaced stale README with live/demo links, architecture, setup, tests, and honest
-  processing limitations. Added docs/supabase.md covering schema, OAuth, RLS, private
-  quota RPCs, deployment and verification. Source schema now protects plan_sources.
-- Updated Next/eslint-config-next to 16.5.2 and compatible transitive security fixes.
-  Full npm audit reports zero vulnerabilities. All 52 app tests, 18 worker tests, lint
-  and production build passed. Fresh schema executed in embedded Postgres: six tables
-  have RLS; own save persists; foreign insert/read/update denied.
-- Resumed existing Supabase project without changing auth settings or env files.
-  Live catalog found intent_tags, starter_cards, plan_sources lacked RLS. Added public
-  read-only policies for the first two and enabled RLS on all three. Rechecked: all ten
-  application tables protected. Existing data retained (5 tags, 20 starter cards, 2 saves).
-- Live API tests verified two-user ownership isolation, private quota access denial,
-  public catalog access and Google-required trial eligibility. Live Vercel authenticated
-  /digest and /digest/[id] rendered an actual persisted fixture; PATCH marked it done
-  and reload removed it from queue. All three temporary test users/fixtures removed.
-  No AI credits spent. Google browser OAuth and production video ingestion not retested.
-- Production deploy dpl_3YcAMKWEGHzbP95Du6insr7BDPEj is READY at
-  https://app-nine-sooty-73.vercel.app. Public demo filter, expand and action summaries
-  verified. Landing/demo/onboarding 200, unauthenticated digest redirects, save/pipeline
-  POSTs 401, production preview API 404. Deploy from repository root: Vercel root is app/.
-- macOS briefly retained negative DNS cache after restoration; a process-local fresh
-  resolver enabled initial API checks, then normal DNS worked for live app verification.
+- Nate requested real live URL transcription/summaries for job reviewers, then chose
+  OpenAI instead of Claude (no Claude subscription). Confirmed Anthropic API has no
+  balance; OpenAI Personal org also shows $0 and no payment method. Codex/ChatGPT
+  subscription balance is separate from API funding. No billing purchase made.
+- Connected Modal via GitHub basic email-read sign-in and CLI token profile de-hoard
+  (credentials live only in ~/.modal.toml, not Git). Deployed worker/modal_app.py to
+  https://keolazy--de-hoard-video-worker-serve.us-east.modal.run with cached Whisper
+  small, FFmpeg, two CPU cores, 4 GiB, max one container, min zero, 60s idle window.
+  Secret de-hoard-video-worker contains VIDEO_WORKER_TOKEN; matching Vercel production
+  URL/token set securely. No Supabase/model credentials uploaded to worker.
+- Hosted /health 200; unauthenticated /transcribe 401. Authenticated real Reel
+  Df5uoSBK01n transcribed in 28.5s: duration 63.833s, 1,406 chars, 22 segments. Ephemeral
+  verification app stopped after test; no permanent diagnostic endpoint added.
+- Replaced Anthropic SDK with OpenAI SDK, strict Responses JSON schema, no tools,
+  store:false, reasoning:none, max 800 output tokens, no retries, 45s timeout. Default
+  gpt-6.1-terra verified in current official docs; configurable OPENAI_SUMMARY_MODEL.
+  Local Codex CLI implementation remains unchanged except shared schema reuse.
+- Created dedicated OpenAI de-hoard project proj_gu8EuDCXA81C3coPJpAi1rcN, key named
+  de-hoard-vercel, Responses-write-only, $5 monthly key limit (enforcement can lag),
+  no expiration. Saved directly into Vercel OPENAI_API_KEY as Secret using UI; key never
+  printed, stored in repository, or copied into .env.local. No API requests succeeded
+  against this unfunded account; a real hosted summary still must be tested.
+- Added authenticated Read transcript details to real saved-card view. Production
+  save/pipeline routes now reject missing setup before any credit reservation/charge.
+  Modal job deadline is 120s to stay within its 150s HTTP limit; local default 240s.
+- 56 app tests, 18 worker tests, lint/build and production audit passed. Added tests
+  for structured OpenAI request bounds, incomplete results, missing keys and no retries
+  on auth/billing errors. Docs updated for actual provider/hosting status.
+- Nate asked about BYOK/charging: explained one OpenAI key only, optional advanced
+  setting, session-only handling as initial design. Recommended retaining three hosted
+  credits for reviewers. BYOK and paid allowances are proposals, NOT implemented.
+- Vercel deployment dpl_Jk4vZfVstaK4uv9t5bbRT4aJDGrS is READY at the existing
+  public domain. Authenticated live card rendered both stored transcript and summary;
+  temporary fixture/user removed. Anonymous save/pipeline still return 401.
+- Processing kill switch deliberately set enabled=false while API balance is $0, to
+  prevent billing failures consuming reviewers' trials. Counters remain 0 used, 30/day,
+  100 lifetime. Re-enable only after funding and a controlled summary check.
+- Modal credentials explicitly ignored/blocked by Git hooks. No actual secret values
+  printed or added to Git. Deployed source is being committed/pushed this session.
 
 ## Next up
 
-1. Portfolio links are public and database-backed persistence is verified. Recheck project
-   availability before applications/interviews: Supabase Free can pause after inactivity.
-   Google OAuth/browser onboarding remains worth a fresh real-user check.
-2. Host/configure transcription worker and fund production inference; then test an actual
-   signed-in URL end to end. Public /demo is fictional and does not prove live ingestion.
-3. Fix snooze return and failed action-response handling; add privacy/support/deletion
-   paths and paid entitlements before broad traffic. Free processing retains three-credit
-   identity limit and shared ceilings. Do not remove caps for portfolio visitors.
-4. Hooks remain enabled locally; scan source/history before future pushes. No license
-   grant or paid-plan implementation was added merely by making the repository public.
+1. User must fund OpenAI API account (Personal org currently $0). Verify OpenAI summary availability, then re-enable processing_limits.enabled and
+   verify a real Google-signed-in URL → hosted worker → OpenAI summary/transcript → reload/action on
+   Vercel. Do not claim complete hosted processing until that test passes. Watch caps:
+   3 lifetime attempts/Google identity, shared 30/day and 100 total remain unchanged.
+2. If Nate chooses BYOK implementation, keep it optional and use one restricted OpenAI
+   key; settle session-only handling and separate retrieval/paid entitlements first.
+   BYOK cannot silently remove worker budgets or imply unlimited free transcription.
+3. Fix snooze return and failed action-response handling; privacy/support/deletion and
+   paid billing remain deferred. Supabase Free can pause; recheck before sharing.
+4. Secret scans/hooks remain required before push. Current .env.local and Supabase auth
+   config were untouched. Old Anthropic key may still be in Vercel but is no longer used.
 
 ## Open questions / decisions needing a human call
 

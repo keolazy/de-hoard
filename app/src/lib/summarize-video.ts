@@ -1,4 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
+import OpenAI from "openai";
 import { execFile } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -26,15 +26,38 @@ Rules:
   "next_action": string, "next_action_type": string, "suggested_actions": string[],
   "interest_tag_ids": string[]}.`;
 
-export async function summarizeVideo(text: string) {
-  if (!process.env.ANTHROPIC_API_KEY) throw new Error("AI summarization is not configured on the server.");
-  const client = new Anthropic({ maxRetries: 0, timeout: 45000 });
-  const message = await client.messages.create({
-    model: process.env.ANTHROPIC_MODEL || "claude-sonnet-4-5",
-    max_tokens: 512, system: SYSTEM_PROMPT,
-    messages: [{ role: "user", content: text }],
+const SUMMARY_SCHEMA = {
+  type: "object", additionalProperties: false,
+  required: ["summary", "intent_tag_id", "next_action", "next_action_type", "suggested_actions", "interest_tag_ids"],
+  properties: {
+    summary: { type: "string" }, next_action: { type: "string" },
+    suggested_actions: { type: "array", minItems: 2, maxItems: 3, items: { type: "string", maxLength: 400 } },
+    interest_tag_ids: { type: "array", minItems: 1, maxItems: 3, items: { type: "string", enum: ["side-business", "health-fitness", "creative-project", "learning-skill", "home-life"] } },
+    intent_tag_id: { type: "string", enum: ["side-business", "health-fitness", "creative-project", "learning-skill", "home-life"] },
+    next_action_type: { type: "string", enum: ["consume", "create", "share", "decide", "reflect"] },
+  },
+};
+
+export async function summarizeVideo(text: string, options: {
+  apiKey?: string; model?: string; fetch?: typeof globalThis.fetch;
+} = {}) {
+  const apiKey = options.apiKey ?? process.env.OPENAI_API_KEY;
+  if (!apiKey) throw new Error("AI summarization is not configured. Set OPENAI_API_KEY on the server.");
+  const client = new OpenAI({ apiKey, maxRetries: 0, timeout: 45000, fetch: options.fetch });
+  const response = await client.responses.create({
+    model: options.model ?? process.env.OPENAI_SUMMARY_MODEL ?? "gpt-6.1-terra",
+    instructions: SYSTEM_PROMPT,
+    input: text,
+    reasoning: { effort: "none" },
+    max_output_tokens: 800,
+    store: false,
+    tools: [],
+    text: { format: { type: "json_schema", name: "video_summary", strict: true, schema: SUMMARY_SCHEMA } },
   });
-  return parsePipelineResult(message.content.filter(block => block.type === "text").map(block => block.text).join(""));
+  if (response.status !== "completed" || !response.output_text) {
+    throw new Error("AI could not complete this summary. Your transcript is saved; please retry.");
+  }
+  return parsePipelineResult(response.output_text);
 }
 
 async function runCodexSummary(prompt: string): Promise<string> {
@@ -42,17 +65,7 @@ async function runCodexSummary(prompt: string): Promise<string> {
   const schemaPath = join(directory, "schema.json");
   const outputPath = join(directory, "result.json");
   try {
-    await writeFile(schemaPath, JSON.stringify({
-      type: "object", additionalProperties: false,
-      required: ["summary", "intent_tag_id", "next_action", "next_action_type", "suggested_actions", "interest_tag_ids"],
-      properties: {
-        summary: { type: "string" }, next_action: { type: "string" },
-        suggested_actions: { type: "array", minItems: 2, maxItems: 3, items: { type: "string", maxLength: 400 } },
-        interest_tag_ids: { type: "array", minItems: 1, maxItems: 3, items: { type: "string", enum: ["side-business", "health-fitness", "creative-project", "learning-skill", "home-life"] } },
-        intent_tag_id: { type: "string", enum: ["side-business", "health-fitness", "creative-project", "learning-skill", "home-life"] },
-        next_action_type: { type: "string", enum: ["consume", "create", "share", "decide", "reflect"] },
-      },
-    }));
+    await writeFile(schemaPath, JSON.stringify(SUMMARY_SCHEMA));
     const args = [
       "exec", "--ignore-user-config", "--ignore-rules", "--ephemeral", "--skip-git-repo-check",
       "--sandbox", "read-only", "--disable", "shell_tool", "--disable", "unified_exec",

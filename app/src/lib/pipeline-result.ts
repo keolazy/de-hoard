@@ -50,11 +50,11 @@ export function parsePipelineResult(raw: string): PipelineResult {
   try {
     parsed = JSON.parse(extractJsonObject(raw));
   } catch {
-    throw new Error("Claude response was not a valid JSON object");
+    throw new Error("AI response was not a valid JSON object");
   }
 
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    throw new Error("Claude response was not a valid JSON object");
+    throw new Error("AI response was not a valid JSON object");
   }
 
   const result = parsed as Record<string, unknown>;
@@ -70,7 +70,7 @@ export function parsePipelineResult(raw: string): PipelineResult {
     !result.summary.trim() ||
     !result.next_action.trim()
   ) {
-    throw new Error("Claude response was missing required text fields");
+    throw new Error("AI response was missing required text fields");
   }
 
   const insights = parseVideoInsights(result);

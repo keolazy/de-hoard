@@ -11,6 +11,7 @@ __pycache__/
 
 # Local deployment state and credentials
 .vercel/
+.modal.toml
 *.pem
 *.key
 auth.json

@@ -17,7 +17,17 @@ A portfolio project built with Next.js, TypeScript, Supabase Auth/Postgres, and 
 
 ## Deployment status
 
-The demo is available without signup. The authenticated app uses Supabase for accounts, saved cards, and quotas. **New video processing on Vercel requires a separately hosted worker and funded inference.** These are not bundled with the frontend deployment. Supabase was restored and database persistence/isolation rechecked on Dec 16, 2026. Local authenticated URL → transcript → summary → persisted card was verified previously; see [handoff](docs/HANDOFF.md) for current verification and operational status. Paid subscriptions and automatic Instagram bookmark import are not implemented.
+The demo is available without signup. The authenticated app uses Supabase for accounts,
+saved cards, and quotas. Supabase persistence and user isolation were verified on
+December 16, 2026. The authenticated Modal worker is deployed and transcribed a real
+public Instagram Reel in 28.5 seconds. Signed-in card details include the transcript.
+
+**Current live limitation:** OpenAI is configured, but the owner's API account has no
+available balance. New processing is paused to preserve trial credits. A complete live URL → transcript → summary test is pending funding.
+Local full-pipeline success does not establish hosted summary availability. Paid
+subscriptions, BYOK, and automatic Instagram bookmark import are not implemented.
+See [handoff](docs/HANDOFF.md) for operational status and [worker setup](worker/README.md)
+for the reproducible hosted deployment.
 
 ## Run locally
 
@@ -33,7 +43,7 @@ npm run dev
 
 Follow **[Supabase setup and security](docs/supabase.md)** to install the schema, configure Google OAuth, and verify isolation. Open http://localhost:3000/demo for the fictional sample flow.
 
-For real video processing, start `npm run video:warm` once, then `npm run video:worker` in a second terminal. Local development uses an installed, authenticated Codex CLI for summarization; production uses the Anthropic API. A Codex subscription login does not provide inference to Vercel. Full requirements and hosting instructions: [worker guide](worker/README.md).
+For real video processing, start `npm run video:warm` once, then `npm run video:worker` in a second terminal. Local development uses an installed, authenticated Codex CLI for summarization; production uses the OpenAI Responses API. A Codex subscription login does not provide inference to Vercel. Full requirements and hosting instructions: [worker guide](worker/README.md).
 
 ## Architecture
 

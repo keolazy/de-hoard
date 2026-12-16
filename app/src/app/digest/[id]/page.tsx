@@ -1,4 +1,5 @@
 import { readVideoInsights } from "@/lib/video-insights";
+import { readCachedTranscript } from "@/lib/video-transcript";
 import { notFound, redirect } from "next/navigation";
 import { CardDetailClient } from "@/app/digest/[id]/card-detail-client";
 import { DetailSave } from "@/lib/save-types";
@@ -28,5 +29,12 @@ export default async function CardDetail({ params }: PageProps<"/digest/[id]">) 
   }
 
   const { raw_text, ...card } = save;
-  return <CardDetailClient save={{ ...card, ...readVideoInsights(raw_text) } as DetailSave} />;
+  const transcript = save.source_url ? readCachedTranscript(raw_text, save.source_url) : null;
+  return <CardDetailClient save={{ ...card, ...readVideoInsights(raw_text) } as DetailSave}
+    transcript={transcript && (
+      <details className="mt-5 rounded-xl border border-mist-line bg-chip-bg p-4">
+        <summary className="cursor-pointer text-sm font-bold">Read transcript · {Math.round(transcript.durationSeconds)}s</summary>
+        <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-ink-soft">{transcript.text}</p>
+      </details>
+    )} />;
 }

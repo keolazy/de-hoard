@@ -93,8 +93,10 @@ with a next action, and mark it done/snoozed/archived. That loop, deployed at a 
 ## Current launch blockers (readiness review 2026-12-01)
 - [x] Patch production dependencies (Dec 16: Next 16.5.2 and compatible transitive fixes;
       full npm audit clean, 52 app tests/18 worker tests/lint/build passed)
-- [ ] Host authenticated transcription worker and set Vercel VIDEO_WORKER_URL/TOKEN
-- [ ] Confirm/fund production AI summarization (local Codex login does not serve Vercel)
+- [x] Host authenticated transcription worker and set Vercel VIDEO_WORKER_URL/TOKEN
+      (Dec 16: Modal deployed; real Reel transcription 28.5s, auth rejection verified)
+- [ ] Fund OpenAI API and verify production summary (Dec 16: switched from Claude to
+      OpenAI; project/key configured with $5 key limit, current API balance $0)
 - [ ] Real new Google user on live domain: save -> transcript/summary/actions -> reload ->
       done; verify failed URL, retry, third credit/fourth denial and cross-user isolation
 - [ ] Fix snoozed-card return and report failed Done/Snooze/Archive requests to the user

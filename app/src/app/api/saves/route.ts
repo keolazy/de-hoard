@@ -13,6 +13,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Sign in before adding a save." }, { status: 401 });
   }
 
+  if (process.env.NODE_ENV === "production" &&
+    (!process.env.OPENAI_API_KEY || !process.env.VIDEO_WORKER_URL || !process.env.VIDEO_WORKER_TOKEN)) {
+    return NextResponse.json({ error: "Video processing is temporarily unavailable. Please try again later." }, { status: 503 });
+  }
+
   const trial = await freeProcessingStatus(createAdminClient(), userId);
   if (!trial.eligible || !trial.enabled || trial.remaining < 1) {
     return NextResponse.json({ error: trial.message || "Your 3 free video credits are used or processing." },
