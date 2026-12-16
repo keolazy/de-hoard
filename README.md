@@ -1,63 +1,105 @@
 # De-Hoard
 
-Neurodivergent-first app: share a TikTok/IG post you'll "get to someday" straight from
-the share sheet, AI turns it into one clear next step, no folders, no dashboard, one queue.
-Part of the "Proven App GTM Challenge" -- niche down a proven app category, ship it ~20%
-better, sell a lifetime deal, speed-run to $5k.
+Turn saved Instagram Reels and TikToks into concise summaries, shared interests, and small actions you can actually take.
 
-## Why this repo exists
+**[Live app](https://app-nine-sooty-73.vercel.app) · [Interactive demo](https://app-nine-sooty-73.vercel.app/demo)**
 
-This project started in a Claude web chat, with planning docs living in a Claude Project
-and mockups living as Claude Artifacts. That's fine for early brainstorming but doesn't
-scale: web sessions get slow as a conversation grows, "project memory" is a black box you
-can't diff or grep, and it locks you into one tool. This repo is the portable source of
-truth instead -- plain files, git history, works the same from Claude Code, Claude web
-(paste a file in), or any other LLM/editor.
+A portfolio project built with Next.js, TypeScript, Supabase Auth/Postgres, and a Python video-transcription worker. The public demo uses clearly labeled fictional examples and requires no account or AI calls.
 
-**Workflow going forward:** do planning/spec work in whatever tool is cheapest or fastest
-at the moment, but the *output* of that work lands here as a committed file. Point any new
-tool at this repo (or `docs/build-plan.md` + `docs/schema.sql` specifically) to get it back
-up to speed instead of re-explaining the project from scratch.
+## What it demonstrates
 
-## Layout
+- Supabase SSR authentication with Google OAuth, cookie sessions, and protected routes.
+- Per-user Postgres persistence with row-level security for saved videos and action status.
+- Audio retrieval with yt-dlp and transcription with faster-whisper (`small`, CPU/int8).
+- Structured AI summaries, suggested actions, and interest overlap across saved videos.
+- Transactional three-credit lifetime trials, concurrent reservations, usage ceilings, and private server-only quota functions.
+- Responsive onboarding and an expandable ten-video demo.
 
-```
-docs/
-  HANDOFF.md             read this first -- shared context between Claude and Codex sessions
-  build-plan.md        the actual plan: phases, design principles, onboarding logic
-  schema.sql            Supabase schema (MVP + v2 tables), matches what's live
-  niches-research.md    market research that led to this niche (context, rarely changes)
-  quotes.md              rotating quote-pool copy for the app's footer
-  tasks.md                the sprint checklist, day by day
-AGENTS.md / CLAUDE.md    thin pointers telling either tool to read docs/HANDOFF.md first
-app/
-  src/app/               Next.js App Router screens and API routes
-  src/lib/               mock data/store plus Supabase client helpers
+## Deployment status
+
+The demo is available without signup. **Dec 16, 2026: the existing Supabase project is restoring after a Free-plan pause; authenticated features are unavailable until recovery completes.** The authenticated app uses Supabase for accounts, saved cards, and quotas. **New video processing on Vercel requires a separately hosted worker and funded inference.** These are not bundled with the frontend deployment. Local authenticated URL → transcript → summary → persisted card was verified previously; see [handoff](docs/HANDOFF.md) for current verification and operational status. Paid subscriptions and automatic Instagram bookmark import are not implemented.
+
+## Run locally
+
+Requirements: Node.js 24+, npm, and a Supabase project. For transcription also install Python 3.12, uv, and FFmpeg.
+
+```sh
+cd app
+npm ci
+cp .env.example .env.local
+# Fill .env.local with your own project credentials; never commit this file.
+npm run dev
 ```
 
-The MVP app now lives in `app/`. It is a Next.js web prototype with polished onboarding
-and digest screens, Supabase-backed auth/saves/starter-card seeding, and an initial
-Claude-powered pipeline route. The remaining launch blockers are dashboard/deployment
-tasks: OAuth provider configuration, email template configuration, Vercel/domain setup,
-and a fresh end-to-end user test.
+Follow **[Supabase setup and security](docs/supabase.md)** to install the schema, configure Google OAuth, and verify isolation. Open http://localhost:3000/demo for the fictional sample flow.
 
-## Mockups (still on claude.ai, on purpose)
+For real video processing, start `npm run video:warm` once, then `npm run video:worker` in a second terminal. Local development uses an installed, authenticated Codex CLI for summarization; production uses the Anthropic API. A Codex subscription login does not provide inference to Vercel. Full requirements and hosting instructions: [worker guide](worker/README.md).
 
-The visual mockups and landing page are Claude Artifacts, not files, because they're
-interactive canvases meant to be edited by clicking around, not by hand-editing HTML:
+## Architecture
 
-- [App Screens mockups](https://claude.ai/code/artifact/1c4cb2e1-9a78-4bfd-bd2f-81a01eb1c53e)
-- [Landing page](https://claude.ai/code/artifact/594f9ea3-cfde-4cda-abdd-0dccb1616d40)
-- [Build Tracker](https://claude.ai/code/artifact/e294a0b8-9505-4a57-bd05-9acd171bb585)
+```mermaid
+flowchart LR
+  Browser --> Next[Next.js UI and API routes]
+  Next --> Auth[Supabase Auth]
+  Next --> DB[Supabase Postgres and RLS]
+  Next --> Quota[Private quota RPCs]
+  Next --> Worker[Python: yt-dlp and faster-whisper]
+  Worker --> Transcript[Transcript cached in Postgres]
+  Transcript --> AI[Structured AI summary]
+  AI --> DB
+```
 
-If/when the real landing page gets built as code (Phase 3), pull the final copy/design
-from these into `app/` and this section can go away.
+Only the Supabase URL and anon key are browser-visible. The service-role key, model key, and worker token stay on the server. API handlers verify the session and ownership before privileged work; the database atomically reserves and charges credits before model calls.
 
-## Status
+## Verification
 
-See `docs/build-plan.md`, `docs/tasks.md`, and the Build Tracker link above. As of
-2026-09-09: name locked (De-Hoard), web-only sprint scope locked, Next.js scaffold in
-place, polished onboarding/digest/detail screens in place, Supabase SSR auth routes in
-place, protected app routes, starter-card seeding live against Supabase, paste-link saves
-wired to the pipeline route, and the AI pipeline route scaffolded. Google/Apple OAuth still
-need to be enabled in the Supabase dashboard before social sign-in can complete.
+```sh
+npm --prefix app test
+npm --prefix app run lint
+npm --prefix app run build
+npm --prefix app audit --omit=dev
+uv run --python python3.12 --with-requirements worker/requirements.txt python -m unittest discover -s worker -v
+```
+
+The app tests include embedded Postgres quota/privilege checks, concurrent reservation limits, transcript validation/cache behavior, AI response validation, and interest aggregation. Live Google OAuth and platform media access require their respective external services; unit tests do not establish their availability.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `app/` | Next.js application, API handlers, and tests |
+| `worker/` | Bounded video retrieval and Whisper transcription |
+| `docs/schema.sql` | Fresh Supabase project schema and starter content |
+| `docs/processing-guardrails.sql` | Rerunnable private trial-credit migration |
+| `docs/supabase.md` | Setup, data model, security, and deployment checklist |
+| `docs/HANDOFF.md` | Current operational status and remaining work |
+
+## Credential protection before publishing
+
+Real environment files, Vercel state, private keys and backup archives stay outside Git.
+`app/.env.example` contains empty placeholders. API keys, the Supabase service-role key
+and worker token are server-only; do not prefix them with `NEXT_PUBLIC_` or copy them into
+source, screenshots, fixtures or logs. Supabase's public URL/anon key are intentionally
+browser-visible and depend on database RLS; they are not model-spending credentials.
+
+Install [Gitleaks](https://github.com/gitleaks/gitleaks) locally, then enable the repository
+hooks once per clone (already enabled on Nate's current checkout):
+
+```sh
+brew install gitleaks
+git config core.hooksPath .githooks
+```
+
+Pre-commit scans staged changes; pre-push scans all available Git history. Both block
+tracked environment/deployment/key/archive files even if they were force-added, and
+fail closed if Gitleaks is missing. Scanner output redacts credential values. Manual checks:
+
+```sh
+.githooks/check-secrets staged
+.githooks/check-secrets history
+```
+
+Hooks are local and must be enabled on each clone; do not bypass them. They cannot prove
+that arbitrary code contains no secrets. Review the exact staged diff before pushing.
+If a real credential is ever published, revoke/rotate it; deleting the latest copy does
+not remove it from Git history. Do not upload credential-bearing archives as releases.

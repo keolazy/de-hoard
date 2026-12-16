@@ -1,0 +1,23 @@
+import type { DigestSave } from './save-types.ts';
+
+type DemoVideo = DigestSave & { title: string; suggested_actions: string[] };
+const examples = [
+  ['A digital product you can test in a weekend', 'side-business', ['side-business', 'learning-skill'], 'Test a small idea before building a full product. A useful first experiment answers one question for one kind of customer.', ['Write down one problem you could help solve.', 'Sketch a one-page solution in a note.', 'Ask one potential customer what is missing.']],
+  ['Turn your photos into a small side project', 'side-business', ['side-business', 'creative-project'], 'A small photography offer can start with work you already enjoy making. Keep the first version narrow enough to try without new equipment.', ['Choose one kind of photo you enjoy taking.', 'Pick three examples from your camera roll.', 'Write a one-sentence offer for one kind of client.']],
+  ['Learn video editing with one short clip', 'learning-skill', ['learning-skill', 'creative-project'], 'Practice one editing technique on a short clip rather than working through an entire course. A finished first attempt gives you something concrete to improve.', ['Choose a 15-second clip from your phone.', 'Try one cut and one caption in your editor.', 'Export the clip and note one thing to improve.']],
+  ['Meal prep for a busy week', 'health-fitness', ['health-fitness', 'home-life'], 'Make weekday cooking easier by preparing one flexible ingredient ahead of time. Start with a meal you already like and can adapt.', ['Choose one familiar meal for this week.', 'List the ingredients you already have.', 'Prep one ingredient for tomorrow.']],
+  ['Price your first freelance offer', 'side-business', ['side-business', 'learning-skill'], 'A clear freelance offer names the outcome, scope, and price. Start with a small piece of work you can describe and deliver confidently.', ['Describe one outcome you could deliver.', 'Write what is included and what is outside the scope.', 'Draft a starting price and one question to validate it.']],
+  ['A ten-minute walking break', 'health-fitness', ['health-fitness'], 'A short walk can be a manageable way to add movement to a busy day. Choose a time and route that fit your own circumstances.', ['Pick a comfortable ten-minute route.', 'Choose a break in your day to try it.', 'Afterward, note whether that timing worked for you.']],
+  ['Make a calmer corner for creative work', 'creative-project', ['creative-project', 'home-life'], 'A small workspace change can make it easier to begin a creative task. Focus on clearing space for the next project rather than redesigning the room.', ['Choose a small surface for your next project.', 'Put away three things you do not need for it.', 'Leave out the first tool you will use.']],
+  ['Take better photos with your phone', 'learning-skill', ['learning-skill', 'creative-project'], 'Practice composition and natural light with the camera you already have. Comparing a few shots helps you see which changes matter.', ['Choose one object near a window.', 'Take three photos from different angles.', 'Pick your favorite and name what makes it work.']],
+  ['An evening routine you can actually keep', 'health-fitness', ['health-fitness', 'home-life'], 'Keep an evening routine short and practical. Try one repeatable cue and adjust it to your schedule rather than aiming for a perfect routine.', ['Choose one calming activity you already enjoy.', 'Set aside five minutes for it this evening.', 'Leave a reminder where you will see it.']],
+  ['Build a tiny portfolio for your next idea', 'creative-project', ['side-business', 'creative-project', 'learning-skill'], 'A useful first portfolio shows a few examples and explains what you can help with. A simple draft is enough to test whether the message makes sense.', ['Choose three examples of work you want to do more of.', 'Write one sentence explaining each example.', 'Put them in a simple page or document to review.']],
+] as const;
+
+// Hand-written fictional examples: never submitted to the pipeline or copied into accounts.
+export const ONBOARDING_DEMO_VIDEOS: DemoVideo[] = examples.map(([title, primary, interests, summary, actions], index) => ({
+  id: `demo-${index + 1}`, title, status: 'ready', source_platform: index % 2 ? 'instagram' : 'tiktok',
+  source_url: `https://example.com/de-hoard-demo/${index + 1}`, intent_tag_id: primary,
+  interest_tag_ids: [...interests], summary, next_action: actions[0], suggested_actions: [...actions],
+  next_action_type: 'create', action_status: 'pending', is_starter: false, created_at: '2026-12-01T00:00:00Z',
+}));

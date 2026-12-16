@@ -35,19 +35,41 @@ with a next action, and mark it done/snoozed/archived. That loop, deployed at a 
 - [ ] Update Supabase email template to use `/auth/confirm?token_hash={{ .TokenHash }}&type=email`
 
 ## Day 3 (Wed Sep 3) -- AI pipeline
-- [x] Serverless route scaffold: given a save ID, fetch caption via platform oEmbed (fallback:
-      let user paste caption text directly if oEmbed fails)
+- [x] Original caption/oEmbed scaffold (superseded by actual video ingestion below;
+      the documented pasted-caption UI was never wired)
 - [x] Claude API call scaffold: caption in, structured JSON out
       (`summary`, `intent_tag_id`, `next_action`, `next_action_type`)
 - [x] Write result back to the `saves` row, flip `status` processing -> ready/error
 - [x] Wire paste-link UI to insert a Supabase `saves` row and call the pipeline route
+
+### Core feature priority (updated 2026-12-01)
+- [x] Retrieve actual public Instagram/TikTok audio and transcribe locally with Whisper
+- [x] Verify Nate's Instagram Reel and a public TikTok with real retrieval/transcription
+- [x] Verify real URL → worker → transcript → Claude summary/action (~20s for Nate's Reel)
+- [x] Wire save processing, transcript caching before summary, failure/retry, and status refresh
+- [x] Add bounded/authenticated worker, tests and startup docs (`worker/README.md`)
+- [x] Add local interactive preview without sign-in/database, using real transcription + Codex summaries
+- [x] Verify transcript, summary/action, done/return-to-queue and browser persistence in preview
+- [ ] Nate reviews the core preview UX with more real URLs
+- [x] Restore Supabase project connectivity (Dec 1: health 200, test sign-in passed)
+- [x] Confirm original MVP tables/data after restore (initial PGRST205 was transient)
+- [x] Verify authenticated save → transcript persisted → Codex summary card → done against Supabase
+- [x] Verify cross-user read/write isolation, duplicate-request protection and test cleanup
+- [x] Install server-enforced 3-credit Google trial, durable usage ledger, atomic reservations
+- [x] Install shared daily/total caps, retrieval throttles, kill switch and close anonymous processing
+- [x] Verify live quota/privilege checks without spending model calls
+- [x] Add multi-interest bar chart across real processed videos and AI action bullets below summaries
+- [x] Add public 10-video fictional demo with interest/overlap filters and action bullets in onboarding step 3
+- [ ] Nate signs in with Google and tries the metered queue
+- [x] Deploy application safeguards before public use (Dec 1: Vercel READY, public auth guards verified)
+- [ ] Host/configure worker for Vercel and repeat live production test
 
 ## Day 4 (Thu Sep 4) -- Core loop UI
 - [x] Mock digest screen: paste-a-link input + queue list
 - [x] Mock card detail: do it / snooze / archive
 - [x] Protect digest/detail routes behind verified Supabase auth
 - [x] Replace digest/detail mock store with Supabase queries/mutations
-- [x] Add real `snoozed_until` behavior
+- [ ] Finish `snoozed_until` behavior: deadline persists, but expired snoozes are not returned to pending
 - [x] Add sign-out control
 - [ ] Starter cards visually distinguishable and auto-archive once 3+ real saves exist
 
@@ -65,6 +87,36 @@ with a next action, and mark it done/snoozed/archived. That loop, deployed at a 
 - [ ] Post in the channels from build-plan.md Phase 1/4 (r/ADHD, ADHD creators, your audience)
 - [ ] This doubles as validation (Phase 1) and early interest capture toward the $5k LTD
       goal (Phase 4) -- same post serves both
+
+---
+
+## Current launch blockers (readiness review 2026-12-01)
+- [ ] Patch/triage production dependency findings: npm audit --omit=dev reports 1 critical
+      (Next.js) and 3 high (sharp, source-map-js, zod); evaluate applicability, update and verify
+- [ ] Host authenticated transcription worker and set Vercel VIDEO_WORKER_URL/TOKEN
+- [ ] Confirm/fund production AI summarization (local Codex login does not serve Vercel)
+- [ ] Real new Google user on live domain: save -> transcript/summary/actions -> reload ->
+      done; verify failed URL, retry, third credit/fourth denial and cross-user isolation
+- [ ] Fix snoozed-card return and report failed Done/Snooze/Archive requests to the user
+- [ ] Test small concurrent burst; current worker accepts one job at a time
+- [ ] Before paid launch: implement checkout, verified billing events/paid monthly quota,
+      cancellation, and replace coming-soon trial end with a real next step
+- [ ] Add privacy/data-handling explanation, deletion request path and support contact
+- [ ] Add minimal signup/processing-success/failure/first-action/upgrade measurement
+- [ ] Set intentional global budgets (live Dec 1: 30/day, 100 total, 0 used) before wider traffic
+- [ ] Commit/push audited source and ensure deployed release is reproducible
+
+---
+
+## Stretch backlog (after core production flow)
+- [x] Desktop Chrome proof: collect ten unique post URLs from Nate's rendered Saved grid
+      (Dec 1: 7 reels/videos + 3 carousels; displayed order only, save chronology unverified)
+- [ ] Research user-authorized import of latest X Instagram saved-post URLs (initial 8–10)
+      from a user's saved-library page; desktop browser users first (Chrome initial target),
+      user-triggered browser interaction/extension; native mobile integration out of scope
+- [ ] If feasible: preview/deduplicate/select imported videos, show credit cost, process via
+      existing quota-controlled pipeline, then display recent shared interests and actions
+      (see `docs/build-plan.md` stretch goal; no scraping implemented)
 
 ---
 

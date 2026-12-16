@@ -22,3 +22,11 @@ test("parseSaveUrl rejects unsupported URLs", () => {
     /Paste a TikTok or Instagram link/
   );
 });
+
+test("parseSaveUrl rejects unsafe protocols, credentials, ports, and unexpected subdomains", () => {
+  for (const url of ["file://instagram.com/reel/abc", "http://instagram.com/reel/abc",
+    "https://name@instagram.com/reel/abc", "https://instagram.com:444/reel/abc",
+    "https://evil.instagram.com/reel/abc", "https://tiktok.com/@demo"]) {
+    assert.throws(() => parseSaveUrl(url));
+  }
+});

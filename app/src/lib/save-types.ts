@@ -3,7 +3,10 @@ import { IntentTagId, NextActionType } from "@/lib/mock-data";
 export type SaveActionStatus = "pending" | "done" | "snoozed" | "archived";
 
 export interface DigestSave {
+  suggested_actions?: string[];
+  interest_tag_ids?: IntentTagId[];
   id: string;
+  status: "processing" | "ready" | "error";
   source_platform: "tiktok" | "instagram";
   source_url: string | null;
   intent_tag_id: IntentTagId | null;

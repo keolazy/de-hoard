@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { parseSaveUrl } from "@/lib/save-intake";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { freeProcessingStatus } from "@/lib/processing-quota";
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient();
@@ -9,6 +11,12 @@ export async function POST(req: NextRequest) {
 
   if (!userId) {
     return NextResponse.json({ error: "Sign in before adding a save." }, { status: 401 });
+  }
+
+  const trial = await freeProcessingStatus(createAdminClient(), userId);
+  if (!trial.eligible || !trial.enabled || trial.remaining < 1) {
+    return NextResponse.json({ error: trial.message || "Your 3 free video credits are used or processing." },
+      { status: trial.code === "google_required" ? 403 : !trial.enabled ? 503 : 429 });
   }
 
   try {

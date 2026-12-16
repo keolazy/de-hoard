@@ -1,7 +1,11 @@
-import { type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
 
 export async function proxy(request: NextRequest) {
+  if (process.env.NODE_ENV === "development" &&
+    ["/preview", "/api/preview"].includes(request.nextUrl.pathname)) {
+    return NextResponse.next();
+  }
   return updateSession(request);
 }
 

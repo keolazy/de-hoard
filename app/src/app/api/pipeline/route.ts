@@ -1,140 +1,77 @@
-// Day 3 (docs/tasks.md): the AI pipeline. Takes a `saves.id` that's already
-// been inserted (status='processing'), fetches what we can about the post,
-// asks Claude to turn it into {summary, intent_tag_id, next_action,
-// next_action_type}, and writes the result back. Flips status to 'ready' on
-// success, 'error' on failure -- it should never leave a row stuck processing.
 import { NextRequest, NextResponse } from "next/server";
-import Anthropic from "@anthropic-ai/sdk";
-import { parsePipelineResult } from "@/lib/pipeline-result";
+import { processVideoSave } from "@/lib/process-video-save";
+import { reserveProcessing, chargeSummary, finishProcessing, ProcessingLimitError } from "@/lib/processing-quota";
+import { summarizeVideo, summarizeVideoWithCodex } from "@/lib/summarize-video";
+import { fetchVideoTranscript } from "@/lib/video-transcript";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-
-// Matches intent_tags seed rows in docs/schema.sql -- keep in sync if the
-// tag list changes.
-const INTENT_TAGS = [
-  "side-business",
-  "health-fitness",
-  "creative-project",
-  "learning-skill",
-  "home-life",
-] as const;
-
-const ACTION_TYPES = [
-  "consume",
-  "create",
-  "share",
-  "decide",
-  "reflect",
-] as const;
-
-const SYSTEM_PROMPT = `You turn a saved TikTok/Instagram post into one small, doable next
-step for someone with ADHD who saved it and never came back to it.
-
-Rules:
-- next_action must be completable in 10-20 minutes. Break bigger ideas down to
-  a first step, not the whole project.
-- No shame language, no "you should have already..." framing.
-- next_action_type is whichever of ${ACTION_TYPES.join("/")} best
-  matches the action itself.
-- intent_tag_id must be exactly one of: ${INTENT_TAGS.join(", ")}.
-- Respond with ONLY a JSON object: {"summary": string, "intent_tag_id": string,
-  "next_action": string, "next_action_type": string}. No other text.`;
-
-// Best-effort caption fetch via each platform's public oEmbed endpoint. No
-// auth required, no scraping. Returns null if it fails -- the caller falls
-// back to whatever raw_text the user already provided (e.g. pasted caption).
-async function fetchOEmbedCaption(
-  url: string,
-  platform: "tiktok" | "instagram"
-): Promise<string | null> {
-  try {
-    const endpoint =
-      platform === "tiktok"
-        ? `https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`
-        : `https://api.instagram.com/oembed?url=${encodeURIComponent(url)}`;
-    const res = await fetch(endpoint, { signal: AbortSignal.timeout(8000) });
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data.title ?? null;
-  } catch {
-    return null;
-  }
-}
+export const runtime = "nodejs";
+export const maxDuration = 300;
 
 export async function POST(req: NextRequest) {
-  const { save_id } = await req.json();
-  if (!save_id) {
-    return NextResponse.json({ error: "save_id required" }, { status: 400 });
-  }
-
   const userClient = await createClient();
   const { data } = await userClient.auth.getClaims();
   const userId = data?.claims?.sub;
-
   if (!userId) {
     return NextResponse.json({ error: "Sign in before processing a save." }, { status: 401 });
   }
 
-  const supabase = createAdminClient();
-
-  const { data: save, error: fetchError } = await supabase
-    .from("saves")
-    .select("id, source_platform, source_url, raw_text")
-    .eq("id", save_id)
-    .eq("user_id", userId)
-    .single();
-
-  if (fetchError || !save) {
-    return NextResponse.json({ error: "save not found" }, { status: 404 });
+  let saveId: string;
+  try {
+    const body = await req.json();
+    if (typeof body?.save_id !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.save_id)) {
+      throw new Error("Invalid save ID");
+    }
+    saveId = body.save_id;
+  } catch {
+    return NextResponse.json({ error: "A valid save_id is required." }, { status: 400 });
   }
 
+  const supabase = createAdminClient();
+  const { data: save, error: fetchError } = await supabase.from("saves")
+    .select("id, source_url, raw_text, status, is_starter")
+    .eq("id", saveId).eq("user_id", userId).single();
+  if (fetchError || !save) return NextResponse.json({ error: "Save not found." }, { status: 404 });
+  if (save.status === "ready") return NextResponse.json({ ok: true });
+  if (!save.source_url || save.is_starter) {
+    return NextResponse.json({ error: "This save has no video URL." }, { status: 400 });
+  }
+
+  let lease;
   try {
-    let text = save.raw_text;
-    if (!text && save.source_url) {
-      text = await fetchOEmbedCaption(
-        save.source_url,
-        save.source_platform as "tiktok" | "instagram"
-      );
-    }
-    if (!text) {
-      throw new Error("no caption/text available to summarize");
-    }
+    lease = await reserveProcessing(supabase, userId, saveId);
+  } catch (error) {
+    // Only mark an unclaimed new save as failed; never overwrite someone’s active lease.
+    await supabase.from("saves").update({ status: "error" })
+      .eq("id", saveId).eq("user_id", userId).is("processed_at", null);
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Processing is unavailable." },
+      { status: error instanceof ProcessingLimitError ? error.status : 503 });
+  }
+  if (lease.alreadyReady) return NextResponse.json({ ok: true });
+  let succeeded = false;
 
-    const message = await anthropic.messages.create({
-      model: "claude-sonnet-4-5",
-      max_tokens: 512,
-      system: SYSTEM_PROMPT,
-      messages: [{ role: "user", content: text }],
+  try {
+    await processVideoSave(save, {
+      transcribe: fetchVideoTranscript,
+      summarize: process.env.NODE_ENV === "development" ? summarizeVideoWithCodex : summarizeVideo,
+      beforeSummarize: async () => { await chargeSummary(supabase, userId, lease.attemptId); },
+      write: async (patch) => {
+        const { data, error } = await supabase.from("saves").update(patch)
+          .eq("id", saveId).eq("user_id", userId).eq("processed_at", lease.startedAt).select("id").maybeSingle();
+        if (error || !data) throw new Error("Could not save video processing results. Please retry.");
+      },
     });
-
-    const raw = message.content[0].type === "text" ? message.content[0].text : "";
-    const parsed = parsePipelineResult(raw);
-
-    await supabase
-      .from("saves")
-      .update({
-        raw_text: text,
-        summary: parsed.summary,
-        intent_tag_id: parsed.intent_tag_id,
-        next_action: parsed.next_action,
-        next_action_type: parsed.next_action_type,
-        status: "ready",
-        processed_at: new Date().toISOString(),
-      })
-      .eq("id", save_id);
-
+    succeeded = true;
     return NextResponse.json({ ok: true });
-  } catch (err) {
-    await supabase
-      .from("saves")
-      .update({ status: "error", processed_at: new Date().toISOString() })
-      .eq("id", save_id);
-
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "pipeline failed" },
-      { status: 500 }
-    );
+  } catch (error) {
+    // Anthropic API errors can include request details; expose only app/worker errors.
+    const message = error instanceof ProcessingLimitError ? error.message : error instanceof Error && !('status' in error)
+      ? error.message : "AI summarization failed. Your transcript is saved; please retry.";
+    return NextResponse.json({ error: message }, { status: error instanceof ProcessingLimitError ? error.status : 502 });
+  } finally {
+    try { await finishProcessing(supabase, userId, lease.attemptId, succeeded); }
+    catch { console.error("Could not finalize processing quota reservation"); }
   }
 }

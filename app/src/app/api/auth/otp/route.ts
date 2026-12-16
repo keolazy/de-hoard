@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     email,
     options: {
       emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
-      shouldCreateUser: true,
+      shouldCreateUser: false,
     },
   });
 

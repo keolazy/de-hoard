@@ -5,6 +5,7 @@
 // questionnaire -> sign-in wall. The questionnaire selection is the real
 // piece of wiring described there (-> starter_cards, Day 2).
 import { useState } from "react";
+import { DemoPreview } from "@/app/onboarding/demo-preview";
 import { INTENT_TAGS, IntentTagId } from "@/lib/mock-data";
 import { AmbientQuote } from "@/app/ambient-quote";
 
@@ -21,8 +22,8 @@ const STORY_SLIDES = [
   },
   {
     eyebrow: "the payoff",
-    headline: "One summary. One clear next step. Nothing to organize.",
-    body: "Executive function doesn't need a category system -- it needs one obvious next thing when you're ready.",
+    headline: "Ten saves. A few shared threads. A place to start.",
+    body: "See how saved videos can become a clearer picture of your interests and a small next step. Tap around this example.",
   },
 ];
 
@@ -146,11 +147,11 @@ export default function Onboarding() {
 
           {isStory && (
             <div key={step} className="flow-enter flex flex-1 flex-col justify-center gap-7">
-              <div className="mini-stack" aria-hidden="true">
+              {step !== 2 && <div className="mini-stack" aria-hidden="true">
                 <span className="mini-card" />
                 <span className="mini-card" />
                 <span className="mini-card" />
-              </div>
+              </div>}
               <div>
                 <span className="eyebrow">{STORY_SLIDES[step].eyebrow}</span>
                 <h1 className="mt-3 font-display text-[32px] font-extrabold leading-[1.04]">
@@ -158,7 +159,9 @@ export default function Onboarding() {
                 </h1>
                 <p className="mt-4 text-base leading-7 text-ink-soft">{STORY_SLIDES[step].body}</p>
               </div>
-              {step > 0 && <AmbientQuote placement="onboarding" offset={step} />}
+              {step === 2 && <DemoPreview />}
+              {step === 0 && <button onClick={() => setStep(2)} className="w-fit text-sm font-bold text-teal-strong underline">See a 10-video example →</button>}
+              {step === 1 && <AmbientQuote placement="onboarding" offset={step} />}
             </div>
           )}
 
@@ -213,27 +216,22 @@ export default function Onboarding() {
                   Let&apos;s get your someday pile under control.
                 </h1>
                 <p className="mt-4 text-base leading-7 text-ink-soft">
-                  One tap to start. We only see what you choose to share with us.
+                  Sign in with Google for 3 free video credits. We only see what you choose to share with us.
                 </p>
               </div>
               <div className="grid gap-3">
                 <button
-                  onClick={() => startOAuth("apple")}
+                  onClick={() => startOAuth("google")}
                   disabled={loadingProvider !== null}
                   className="btn-dark px-5"
                 >
-                  {loadingProvider === "apple" ? "Opening Apple..." : "Continue with Apple"}
-                </button>
-                <button
-                  onClick={() => startOAuth("google")}
-                  disabled={loadingProvider !== null}
-                  className="btn-secondary px-5"
-                >
                   {loadingProvider === "google" ? "Opening Google..." : "Continue with Google"}
                 </button>
+                <details className="mt-3">
+                  <summary className="cursor-pointer text-sm text-ink-soft">Already have an email account?</summary>
                 <form onSubmit={sendMagicLink} className="mt-3 grid gap-3">
                   <label htmlFor="email" className="eyebrow text-teal-strong">
-                    or use email
+                    existing account email
                   </label>
                   <input
                     id="email"
@@ -253,6 +251,7 @@ export default function Onboarding() {
                     {loadingProvider === "email" ? "Sending..." : "Send magic link"}
                   </button>
                 </form>
+                </details>
                 {authError && (
                   <p role="alert" className="rounded-xl border border-coral bg-chip-bg px-4 py-3 text-sm text-coral-ink">
                     {authError}
@@ -273,7 +272,7 @@ export default function Onboarding() {
               disabled={isQuestionnaire && picked.size === 0}
               className="btn-primary mt-8 w-full"
             >
-              {isQuestionnaire ? "Continue" : "Next"}
+              {isQuestionnaire ? "Continue" : step === 2 ? "Try it with my own saves" : "Next"}
             </button>
           )}
         </div>

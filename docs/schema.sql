@@ -152,3 +152,6 @@ create policy "own plans only" on plans for all using (auth.uid() = user_id);
 alter table plan_steps enable row level security;
 create policy "own plan steps only" on plan_steps
   for all using (plan_id in (select id from plans where user_id = auth.uid()));
+
+-- Reserved v2 join table: deny browser access until this feature has owner policies.
+alter table plan_sources enable row level security;

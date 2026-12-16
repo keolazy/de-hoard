@@ -3,7 +3,7 @@ import { parseOnboardingTags, safeAuthRedirect } from "@/lib/onboarding";
 import { setOnboardingCookie } from "@/lib/onboarding-server";
 import { createClient } from "@/lib/supabase/server";
 
-const OAUTH_PROVIDERS = ["apple", "google"] as const;
+const OAUTH_PROVIDERS = ["google"] as const;
 type OAuthProvider = (typeof OAUTH_PROVIDERS)[number];
 
 function isOAuthProvider(value: unknown): value is OAuthProvider {

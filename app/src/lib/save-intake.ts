@@ -6,7 +6,7 @@ export interface ParsedSaveUrl {
 }
 
 export function parseSaveUrl(value: string): ParsedSaveUrl {
-  const source_url = value.trim();
+  let source_url = value.trim();
 
   let url: URL;
   try {
@@ -15,12 +15,21 @@ export function parseSaveUrl(value: string): ParsedSaveUrl {
     throw new Error("Paste a TikTok or Instagram link.");
   }
 
-  const host = url.hostname.replace(/^www\./, "");
-  if (host === "tiktok.com" || host.endsWith(".tiktok.com")) {
+  if (url.protocol !== "https:" || url.username || url.password || url.port || source_url.includes("\\")) {
+    throw new Error("Paste an HTTPS TikTok or Instagram video link.");
+  }
+  url.search = "";
+  url.hash = "";
+  source_url = url.toString();
+  const host = url.hostname;
+  if ((["tiktok.com", "www.tiktok.com", "m.tiktok.com"].includes(host) &&
+    /^\/(?:@[^/\s]+\/video\/\d+|t\/[A-Za-z0-9_-]+)\/?$/.test(url.pathname)) ||
+    (["vm.tiktok.com", "vt.tiktok.com"].includes(host) && /^\/[A-Za-z0-9_-]+\/?$/.test(url.pathname))) {
     return { source_platform: "tiktok", source_url };
   }
 
-  if (host === "instagram.com" || host.endsWith(".instagram.com")) {
+  if (["instagram.com", "www.instagram.com"].includes(host) &&
+    /^\/(?:reel|reels|p)\/[A-Za-z0-9_-]+\/?$/.test(url.pathname)) {
     return { source_platform: "instagram", source_url };
   }
 

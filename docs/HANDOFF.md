@@ -31,105 +31,62 @@ Mockups still live as Claude Artifacts on purpose (interactive canvases, not fil
 - Landing page (original design): https://claude.ai/code/artifact/594f9ea3-cfde-4cda-abdd-0dccb1616d40
 - Build Tracker (live status page, updated by whichever tool is working): https://claude.ai/code/artifact/e294a0b8-9505-4a57-bd05-9acd171bb585
 
-## Current state (as of 2026-09-10)
+## Current state (Dec 1 implementation; availability checked Dec 16)
 
-Sprint target was Sept 7 launch; running ~2 days behind. Core loop works end-to-end:
-Next.js + Supabase scaffold, auth routes, onboarding, digest/detail screens, starter-card
-seeding, paste-link save, and the Claude-powered pipeline route are all built and
-Supabase-backed (not mocks). Landing page is fully coded (`app/src/app/landing-client.tsx`)
-with real copy and the new emotional positioning:
-"Save videos now. Get the summary and one clear next step." Supabase has 5 `intent_tags`
-and the reviewed starter-card replacement has been run:
-20 `starter_cards`, 4 per tag. Google sign-in works locally.
-Production is live on Vercel:
-https://app-nine-sooty-73.vercel.app
+**Availability:** Supabase project `pudwzhgshkfxwntvnkth` is paused again as of Dec 16.
+Dashboard says data is retained and project can be resumed until Jan 13, 2028.
+Earlier successful auth/persistence checks below describe Dec 1, not current availability.
 
-## Last session (2026-09-10, Codex)
+**Authenticated local app:** Supabase restored. Real signed-in video → Whisper → Codex
+summary/action → per-user persistence → done passed in 27 seconds before trial limits.
+Nate confirmed preview transcription/summary works, then requested cost/signup safeguards.
 
-- Fixed Vercel deployment path: set project root to `app`, disabled SSO deployment
-  protection, fixed repo-local git identity to `keolazy <keolazy1@gmail.com>`, and
-  pushed deploy-trigger commit `0192b9d`.
-- Confirmed public production alias `https://app-nine-sooty-73.vercel.app` is Ready and
-  points at the latest deployed code; smoke-tested `/`, `/onboarding`, signed-out
-  `/digest` redirect, and unauthenticated `POST /api/saves`.
-- Fixed AI pipeline parsing for fenced Claude JSON responses in commit `1267e47`; tests,
-  lint, and build pass locally.
-- Updated landing/onboarding copy toward the new positioning: "Too long; didn't watch?",
-  "one clear next step", and "one calm home base" for ideas to act on.
-- Added Ambient Quotes v1 as low-opacity seasoning on landing, onboarding, and digest:
-  curated real-person quotes live in `app/src/lib/quotes.ts` and render through
-  `app/src/app/ambient-quote.tsx`.
-- Reworked the landing hero toward the approved River Path direction: sparse liquid-glass
-  bubbles, "Save the spark. Get the summary. Take action.", and the agreed copy hierarchy
-  around summary, one clear next step, useful bits, calm queue, and self-knowledge.
-- Palette direction locked: Precision Light / high-tech minimalism as the base, with coral
-  orange reserved for rare action emphasis. Avoid the previous soft Easter-gradient feel.
-- MVP now forces the light Precision Light palette by removing the automatic
-  `prefers-color-scheme: dark` override; revisit a real dark theme later.
-- River Path hero visual now has a 2-second staged glow loop across chaos → summary →
-  step → clarity, with `prefers-reduced-motion` disabling the animation.
-- Adjusted the River Path label placement after visual review: chaos sits higher on the
-  red lane, summary sits on the green lane, and clarity now sits higher on the yellow lane.
-- Final micro-adjustment: chaos was moved another two nudges upward to sit more centered
-  in the red lane.
-- Clarity label was nudged diagonally down-left after visual review to better touch the
-  yellow lane.
-- Reduced the landing hero H1 by roughly 30% across desktop and mobile because the
-  "Save Videos..." block was visually overpowering the rest of the first viewport.
-- Hero H1 copy now reads: "inspiration. / summarized. / made real."
-- The right-side ShaderGradient field is now clipped/masked into an ellipse so its
-  canvas bounds do not show as a misplaced translucent rectangle.
-- Added a raw landing-copy parking lot line to `docs/quotes.md` around doomscroll
-  bookmarks, shiny object syndrome, and execution.
-- Removed two hero bullets from the landing page: the "Too long; didn't watch?" line
-  and the "No folders, no guilt, no giant backlog" line.
-- Updated landing copy: hero eyebrow is now "From Doomscroll to Action"; quiet-interface
-  section headline is now "Quiet interface. Less Noise. Singular Direction."
-- Updated the remaining hero bullet to focus on "infinite shiny-object-syndrome" and
-  every reel/TikTok save landing in one calm home base.
-- Nate wants to avoid a long-scrolling landing page if possible: ideal is one first-screen
-  experience, with at most two large sections total. Phone-flow visual preview was rejected;
-  hold off. River Path can become more literal as "save -> summary -> action".
-- Added two parked landing-copy lines to `docs/quotes.md`: shiny object syndrome as a
-  capture problem, and Jack of All Trades as a superpower when pointed correctly.
-- Nate approved this as a strong landing-page line and it is parked in `docs/quotes.md`:
-  "De-Hoard keeps the useful part of the video without sending you back into the app designed to distract you."
-- Removed the listicle-like landing sections ("How it works" cards and
-  "neurodivergent-first" principle rows), plus nav/CTA links that pointed to them.
-- Landing page is now essentially one first-screen experience: removed the remaining
-  lower CTA section, updated the remaining hero bullet to "Stop losing good ideas to
-  the scroll...", and changed River Path labels to "save -> summary -> action".
-- Added `.vercel/**` to ESLint ignores because Vercel generated output was being linted
-  after local deploy experiments.
-- Left unrelated untracked `de-hoard.tar.gz` and `docs/design-agent-reference.md` untouched.
+**Trial guardrails installed:** Google sign-in required for free processing (Apple later,
+per Nate's explicit choice). 3 lifetime AI summary attempts per hashed Google provider
+identity; atomic reservations, private ledger, expiry, cooldown, per-identity retrieval
+limits, shared daily/total ceilings and kill switch. Migration installed in live Supabase;
+application safeguards are now deployed to Vercel. See `worker/README.md` safeguards.
 
-## Next up (in rough order)
+**Preview:** existing browser-local cards remain viewable at `/preview`, but anonymous
+processing is closed; Add/Retry directs to sign-in. New work uses the metered `/digest`.
 
-1. Use GitHub as the remote-work source of truth: mobile/cloud work should start from the
-   pushed `keolazy/de-hoard` repo, then pull changes back locally.
-2. Set Supabase auth Site URL/redirect allow list for localhost and the eventual production
-   domain.
-3. Email magic link template is blocked by Supabase requiring custom SMTP to edit templates;
-   skip for MVP while Google auth works, or set up SMTP later and use
-   `/auth/confirm?token_hash={{ .TokenHash }}&type=email`.
-4. Polish Google sign-in display: set Google Auth Platform Branding/Audience, then later
-   configure a custom Supabase auth domain so consent no longer shows the raw Supabase
-   project URL.
-5. Enable Apple OAuth provider after Apple Developer credentials are available.
-6. Load onboarding questionnaire chips from the `intent_tags` table instead of
-   whatever's hardcoded now.
-7. Run full production new-user QA: signup/login → onboarding → seeded digest → save URL
-   → AI processing → do/snooze/archive.
-8. Make starter cards visually distinct in the UI + auto-archive once a user has 3+
-   real saves.
-9. Mobile-responsive pass across all screens.
-10. Point a real domain at the Vercel deploy and update Google/Supabase auth branding.
-11. Launch post to r/ADHD and ADHD-creator channels — doubles as validation and early
-   interest capture toward the $5k lifetime-deal goal.
+**Production:** https://app-nine-sooty-73.vercel.app now serves this code (Dec 1 deployment).
+Production still uses Claude (insufficient API credits) and needs worker hosting. Local
+summaries use Nate's Codex CLI login. Google enabled/Apple disabled confirmed via read-only
+Supabase settings; `.env.local`, auth configuration and original app data are unchanged.
 
-Context from prior auth session: Google sign-in works locally. Google consent currently
-shows the raw Supabase project domain (`pudwzhgshkfxwntvnkth.supabase.co`); polish via
-Google Auth Platform Branding/Audience and, later, a custom Supabase auth domain.
+## Last session (2026-12-16, Codex — public portfolio release)
+
+- Nate authorized pushing the project, deploying it, and making GitHub public for a job
+  application. Secret scans passed staged source and all available history before release;
+  actual environment/deployment credentials remain ignored. Existing source and demo work
+  from prior sessions is included in this release.
+- Replaced stale README with live/demo links, architecture, setup, tests, and honest
+  processing limitations. Added docs/supabase.md covering schema, OAuth setup, RLS,
+  private quota RPCs, verification and deployment. Source schema now enables RLS on
+  plan_sources with no browser policies; live fix is NOT yet applied.
+- Updated Next/eslint-config-next to 16.5.2 and compatible transitive security fixes.
+  npm audit reports zero vulnerabilities. All 52 app tests, 18 worker tests, lint and
+  production build passed. Live /demo renders; expansion from four to ten cards verified.
+- Resumed existing Supabase project through dashboard without changing auth/env settings.
+  Dashboard currently reports restoration in progress (minutes to several hours); API
+  hostname still unresolved during checks. No live data or RLS verification yet.
+- Production deploy must run from repository root because Vercel project's root directory
+  is app/. Deploying from app/ fails with missing root-directory error. Current deployment
+  is being verified; final release status recorded below after completion.
+
+## Next up
+
+1. When Supabase restoration finishes, verify data, auth, quotas and live RLS. Confirm
+   plan_sources warning and enable RLS on that existing unused table; source is fixed.
+   Check two-user isolation and actual signed-in persistence before claiming live verification.
+2. Host/configure transcription worker and fund production inference; then test an actual
+   signed-in URL end to end. Public /demo is fictional and does not prove live ingestion.
+3. Fix snooze return and failed action-response handling; add privacy/support/deletion
+   paths and paid entitlements before broad traffic. Free processing retains three-credit
+   identity limit and shared ceilings. Do not remove caps for portfolio visitors.
+4. Hooks remain enabled locally; scan changes/history before future pushes. Supabase
+   Free projects can pause, so check availability before sharing authenticated features.
 
 ## Open questions / decisions needing a human call
 

@@ -1,7 +1,22 @@
 node_modules/
-.env
-.env.local
+.env*
+!.env.example
 .DS_Store
 dist/
 .next/
 .superpowers/
+.venv/
+__pycache__/
+*.pyc
+
+# Local deployment state and credentials
+.vercel/
+*.pem
+*.key
+auth.json
+credentials.json
+
+# Local project backups can accidentally bundle credentials or private user data
+*.tar.gz
+*.tgz
+*.zip
